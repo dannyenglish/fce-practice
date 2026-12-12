@@ -3,6 +3,9 @@
 const app = document.getElementById('app');
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
+let currentTestId = 'test1';
+let FCE_PARTS = TESTS[currentTestId];
+
 let currentPart = null;
 let timerId = null;
 let startTime = 0;
@@ -24,7 +27,7 @@ function normalize(value) {
 
 function getProgress() {
   try {
-    return JSON.parse(localStorage.getItem(FCE_STORAGE_KEY) || '{}');
+    return JSON.parse(localStorage.getItem(`${FCE_STORAGE_KEY}:${currentTestId}`) || '{}');
   } catch (error) {
     return {};
   }
@@ -32,7 +35,7 @@ function getProgress() {
 
 function saveProgress(progress) {
   try {
-    localStorage.setItem(FCE_STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(`${FCE_STORAGE_KEY}:${currentTestId}`, JSON.stringify(progress));
   } catch (error) {
     /* Private browsing can block storage; the site still works without it. */
   }
@@ -279,7 +282,13 @@ function renderHome() {
   app.innerHTML = `
     <section class="hero">
       <h2>Reading &amp; Use of English</h2>
-      <p>Work through all eight parts of the B2 First paper. Get instant feedback with explanations, practise against the clock, and track your best scores as you go.</p>
+      <p>Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.</p>
+    </section>
+    <section class="test-picker" aria-label="Choose test version">
+      <span class="test-picker-label">Test version</span>
+      <div class="test-buttons">
+        ${Object.keys(TESTS).map((id, index) => `<button class="test-button ${id === currentTestId ? 'active' : ''}" data-test="${id}" type="button" aria-pressed="${id === currentTestId}">Test ${index + 1}</button>`).join('')}
+      </div>
     </section>
     <section class="stats" aria-label="Your progress">
       <div class="stat"><strong>${attempted.length}/${FCE_PARTS.length}</strong><span>parts attempted</span></div>
@@ -287,6 +296,15 @@ function renderHome() {
       <div class="stat"><strong>${totalAttempts}</strong><span>exercises completed</span></div>
     </section>
     <section class="part-grid">${cards}</section>`;
+}
+
+function setTest(id) {
+  if (!TESTS[id]) return;
+  stopTimer();
+  currentTestId = id;
+  FCE_PARTS = TESTS[id];
+  renderHome();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderExercise(answers = null) {
@@ -534,6 +552,9 @@ app.addEventListener('input', updateProgress);
 app.addEventListener('change', updateProgress);
 
 app.addEventListener('click', (event) => {
+  const testButton = event.target.closest('[data-test]');
+  if (testButton) { setTest(testButton.dataset.test); return; }
+
   const start = event.target.closest('[data-start]');
   if (start) { startExercise(start.dataset.start); return; }
 
@@ -547,7 +568,7 @@ app.addEventListener('click', (event) => {
 });
 
 document.getElementById('reset-progress').addEventListener('click', () => {
-  if (window.confirm('Delete all saved scores from this browser? This cannot be undone.')) {
+  if (window.confirm(`Delete all saved scores for Test ${Object.keys(TESTS).indexOf(currentTestId) + 1} from this browser? Other test versions will not be affected.`)) {
     saveProgress({});
     renderHome();
   }

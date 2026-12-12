@@ -4,7 +4,8 @@ A free, static practice site for the **Cambridge B2 First (FCE) Reading and Use 
 
 ## Features
 
-- One full exercise for each of the eight parts: multiple-choice cloze, open cloze, word formation, multiple-choice vocabulary, two multiple-matching tasks, gapped text and multiple-choice comprehension.
+- Five complete versions of the paper (295 questions in total), selectable on the home screen. Each has all eight parts: multiple-choice cloze, open cloze, word formation, multiple-choice vocabulary, two multiple-matching tasks, gapped text and multiple-choice comprehension.
+- Progress is tracked separately for each version.
 - Instant marking with a short explanation for every answer.
 - A quick review at the end of each exercise: every answer and explanation on the results page, plus an optional full walkthrough in context.
 - A Grammar focus section that highlights the language points behind the questions the student missed, so they can fix the underlying issue rather than just note the answer.
@@ -26,7 +27,7 @@ The site is designed for GitHub Pages. Push the contents of this directory to a 
 
 ## Editing the questions
 
-All exercises live in `data.js` as a single `FCE_PARTS` array. Each part has:
+Version 1 lives in `data.js` as `FCE_PARTS_V1`. Versions 2–3 are in `tests-extra.js` and versions 4–5 in `tests-more.js`; each version is registered in the `TESTS` object and built with the `P(partNumber, content)` helper, which adds the shared metadata. Each part has:
 
 - `id`, `number`, `title`, `skill`, `description`, `instructions`, `recommendedMinutes`
 - `type` — one of `gap-mc`, `gap-open`, `gap-word`, `gapped-text`, `matching`, `reading-mc`
@@ -36,7 +37,7 @@ Each gap or question carries an `answer` and an `explanation`. For `gap-open` an
 
 `GRAMMAR_NOTES` in the same file holds the part-by-part grammar hints shown after an exercise. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged.
 
-Progress is stored under the key `fce-practice-progress-v1` in `localStorage`; the **Reset progress** button clears it.
+Progress is stored under `fce-practice-progress-v1:<testId>` in `localStorage`, so each version keeps its own scores. The **Reset** button clears only the currently selected version.
 
 ## Note
 

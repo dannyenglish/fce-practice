@@ -80,6 +80,38 @@ button { cursor: pointer; }
 .hero h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.3px; }
 .hero p { margin: 0; color: var(--muted); max-width: 660px; }
 
+.test-picker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 22px 0 4px;
+}
+.test-picker-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+.test-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.test-button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 40px;
+}
+.test-button:hover { border-color: var(--brand); color: var(--brand-dark); }
+.test-button.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

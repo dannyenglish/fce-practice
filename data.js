@@ -2,7 +2,7 @@
    One full-length exercise per part. Answers and explanations are included
    in the file on purpose: this is a self-study tool, not an exam proctor. */
 
-const FCE_PARTS = [
+const FCE_PARTS_V1 = [
   {
     id: 'part1',
     number: 1,
@@ -402,7 +402,7 @@ const FCE_STORAGE_KEY = 'fce-practice-progress-v1';
 
 /* Grammar and language notes shown on the results page. `questions` lists the
    question numbers each note helps with, so mistakes can be prioritised. */
-const GRAMMAR_NOTES = {
+let GRAMMAR_NOTES = {
   part1: [
     { title: 'Collocations are learned as chunks', questions: [1, 2, 5, 6, 7], body: 'FCE tests which words naturally go together: “regarded as”, “suffer from”, “make a significant difference”, “run a marathon”, “reduce stress”. A dictionary example sentence is more useful than a direct translation.' },
     { title: 'Transitive or intransitive?', questions: [3], body: '“Increase” is transitive and takes an object (“increases the flow”). “Rise” is intransitive (“the flow rises”) and cannot take an object.' },
@@ -447,3 +447,22 @@ const GRAMMAR_NOTES = {
     { title: 'Infer from contrast markers', questions: [6], body: '“Interestingly” and “but” introduce a shift. The final paragraph turns forgetting from a problem into a possible creative advantage.' }
   ]
 };
+
+/* Shared metadata for every version of a part. P(n, content) builds a part
+   object from metadata plus that version's exercise content. */
+const PART_META = FCE_PARTS_V1.map((part) => ({
+  id: part.id,
+  number: part.number,
+  title: part.title,
+  skill: part.skill,
+  description: part.description,
+  instructions: part.instructions,
+  recommendedMinutes: part.recommendedMinutes,
+  type: part.type
+}));
+
+function P(number, content) {
+  return Object.assign({}, PART_META[number - 1], content);
+}
+
+const TESTS = { test1: FCE_PARTS_V1 };
