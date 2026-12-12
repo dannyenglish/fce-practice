@@ -181,7 +181,7 @@ function renderGap(part, number, answers, locked) {
       ? `<span class="prompt-word">${esc(gap.prompt)}</span>` : '';
     control = `<input class="gap-control" type="text" data-gap="${number}" value="${esc(value)}" autocomplete="off" ${disabled}>${prompt}`;
   } else if (part.type === 'gapped-text') {
-    control = `<select class="gap-control" data-gap="${number}" ${disabled}>
+    control = `<select class="gap-control gap-select" data-gap="${number}" ${disabled}>
       <option value="">Choose…</option>
       ${part.sentences.map((sentence) => `<option value="${sentence.label}" ${value === sentence.label ? 'selected' : ''}>${sentence.label}. ${esc(sentence.text)}</option>`).join('')}
     </select>`;
@@ -333,15 +333,20 @@ function renderExercise(answers = null) {
   }
 
   const actions = locked
-    ? `<div class="actions">
+    ? `<div class="action-bar">
         <button class="primary-button" id="retry" type="button">Try again</button>
         ${nextPartButton()}
         <button class="secondary-button" id="back-home" type="button">All parts</button>
       </div>`
-    : `<div class="actions">
+    : `<div class="action-bar">
         <button class="primary-button" id="submit-exercise" type="button">Submit answers</button>
         <button class="secondary-button" id="back-home" type="button">Save &amp; exit</button>
       </div>`;
+
+  const progressBar = locked ? '' : `<div class="quiz-progress" aria-label="Answer progress">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="progress-label">0 of ${questionCount(part)} answered</span>
+  </div>`;
 
   app.innerHTML = `
     <button class="back-link" id="back-home-top" type="button">← Back to all parts</button>
@@ -354,10 +359,43 @@ function renderExercise(answers = null) {
       ${timerMarkup}
     </header>
     <div class="instructions">${esc(part.instructions)}</div>
+    ${progressBar}
     ${content}
     ${actions}`;
 
-  if (!locked) startTimer();
+  if (!locked) {
+    startTimer();
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+  if (!fill || !label || !currentPart) return;
+
+  let answered = 0;
+  if (currentPart.gaps) {
+    Object.keys(currentPart.gaps).forEach((number) => {
+      const element = document.querySelector(`[data-gap="${number}"]`);
+      if (element && String(element.value || '').trim()) answered += 1;
+    });
+  }
+  (currentPart.questions || []).forEach((question) => {
+    let value = '';
+    if (question.options) {
+      const element = document.querySelector(`input[name="q${question.id}"]:checked`);
+      value = element ? element.value : '';
+    } else {
+      const element = document.querySelector(`[data-q="${question.id}"]`);
+      value = element ? element.value : '';
+    }
+    if (value) answered += 1;
+  });
+
+  const total = questionCount(currentPart);
+  fill.style.width = `${(answered / total) * 100}%`;
+  label.textContent = `${answered} of ${total} answered`;
 }
 
 function nextPartButton() {
@@ -385,7 +423,7 @@ function renderResults() {
       <div class="stat"><strong>${part.recommendedMinutes} min</strong><span>suggested time</span></div>
       <div class="stat"><strong>${getProgress()[part.id].attempts}</strong><span>attempts on this part</span></div>
     </section>
-    <div class="actions">
+    <div class="action-bar">
       <button class="primary-button" id="retry" type="button">Try again</button>
       ${nextPartButton()}
       <button class="secondary-button" id="review-answers" type="button">Review answers</button>
@@ -448,6 +486,9 @@ function submitExercise() {
 }
 
 /* ---------- Events ---------- */
+
+app.addEventListener('input', updateProgress);
+app.addEventListener('change', updateProgress);
 
 app.addEventListener('click', (event) => {
   const start = event.target.closest('[data-start]');

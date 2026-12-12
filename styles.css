@@ -363,3 +363,98 @@ select.gap-control.wrong, input.gap-control.wrong { border-color: var(--bad); ba
   .panel { padding: 18px; }
   .header-inner { align-items: flex-start; }
 }
+
+/* ---------- Quiz progress ---------- */
+
+.quiz-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.progress-track {
+  flex: 1;
+  height: 8px;
+  background: #e6eaf2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--brand);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.quiz-progress span {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Mobile-first refinements ---------- */
+
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+button, select, input, .option { touch-action: manipulation; }
+.reset-short { display: none; }
+.action-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
+.action-bar button { min-height: 44px; }
+
+@media (max-width: 600px) {
+  .header-inner { padding: 0 14px; gap: 8px; }
+  .brand { gap: 10px; min-width: 0; }
+  .brand-mark { width: 40px; height: 40px; font-size: 12px; border-radius: 10px; }
+  .brand h1 { font-size: 17px; }
+  .brand p {
+    font-size: 11px;
+    max-width: 170px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ghost-button { padding: 8px 10px; font-size: 12px; flex-shrink: 0; }
+  .reset-long { display: none; }
+  .reset-short { display: inline; }
+
+  .container { padding: 20px 14px 40px; }
+  .hero h2 { font-size: 22px; }
+  .hero p { font-size: 14px; }
+  .stats { gap: 10px; margin: 18px 0 22px; }
+  .stat { padding: 12px 14px; }
+  .stat strong { font-size: 20px; }
+  .part-card { padding: 16px; }
+  .part-title { font-size: 16px; }
+  .part-meta { gap: 10px; font-size: 12px; }
+
+  .back-link { margin-bottom: 12px; }
+  .exercise-head { margin-bottom: 14px; }
+  .exercise-head h2 { font-size: 20px; }
+  .timer { padding: 6px 12px; }
+  .quiz-progress { margin-bottom: 14px; }
+  .instructions { padding: 12px 14px; font-size: 13.5px; }
+  .panel { padding: 16px 14px; }
+  .panel h3 { font-size: 13px; }
+  .passage p { margin-bottom: 11px; }
+
+  select.gap-control, input.gap-control { min-width: 0; max-width: 100%; }
+  .gap-select { display: block; width: 100%; min-height: 46px; margin: 8px 0; }
+  input.gap-control { width: 120px; }
+  .option { padding: 12px; min-height: 48px; align-items: center; }
+  .option input { width: 18px; height: 18px; margin-top: 0; }
+  .text-card { padding: 12px 14px; }
+  .match-row { flex-direction: column; align-items: stretch; }
+  .match-row select { width: 100%; min-height: 46px; }
+
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--bg);
+    padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+  }
+  .action-bar button { flex: 1 1 140px; width: 100%; }
+
+  .feedback { font-size: 13px; }
+  .result-hero { padding: 20px; }
+  .result-hero h2 { font-size: 20px; }
+  .score-badge { width: 100%; }
+  .site-footer { font-size: 11px; }
+}
