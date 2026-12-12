@@ -423,10 +423,21 @@ function renderResults() {
       <div class="stat"><strong>${part.recommendedMinutes} min</strong><span>suggested time</span></div>
       <div class="stat"><strong>${getProgress()[part.id].attempts}</strong><span>attempts on this part</span></div>
     </section>
+    <section class="panel quick-review" aria-label="Quick review">
+      <h3>Quick review</h3>
+      ${result.details.map((detail) => `<div class="review-item">
+        <div class="review-head">
+          <strong>${detail.label}</strong>
+          <span class="review-answer ${detail.correct ? 'good' : 'bad'}">${detail.correct ? '✓' : '✗'} ${esc(detail.expected)}</span>
+        </div>
+        ${detail.correct ? '' : `<p class="review-explain">You answered: ${detail.given ? esc(detail.given) : 'no answer'}</p>`}
+        <p class="review-explain">${esc(detail.explanation)}</p>
+      </div>`).join('')}
+    </section>
     <div class="action-bar">
       <button class="primary-button" id="retry" type="button">Try again</button>
       ${nextPartButton()}
-      <button class="secondary-button" id="review-answers" type="button">Review answers</button>
+      <button class="secondary-button" id="review-answers" type="button">Full walkthrough</button>
       <button class="secondary-button" id="back-home" type="button">All parts</button>
     </div>`;
 }

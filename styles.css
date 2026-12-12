@@ -350,6 +350,10 @@ select.gap-control.wrong, input.gap-control.wrong { border-color: var(--bad); ba
 .review-answer.bad { color: var(--bad); }
 .review-explain { font-size: 13.5px; color: var(--muted); margin: 0; }
 
+.quick-review h3 { margin-bottom: 10px; }
+.quick-review .review-item { padding: 12px 0; }
+.quick-review .review-answer { font-size: 13px; }
+
 .site-footer {
   text-align: center;
   color: var(--muted);

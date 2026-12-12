@@ -6,6 +6,7 @@ A free, static practice site for the **Cambridge B2 First (FCE) Reading and Use 
 
 - One full exercise for each of the eight parts: multiple-choice cloze, open cloze, word formation, multiple-choice vocabulary, two multiple-matching tasks, gapped text and multiple-choice comprehension.
 - Instant marking with a short explanation for every answer.
+- A quick review at the end of each exercise: every answer and explanation on the results page, plus an optional full walkthrough in context.
 - Count-up timer with a suggested time per part (turns red when you go over).
 - Best scores, attempt counts and an overall average saved in the browser with `localStorage`.
 - No build step, no dependencies, no server: plain HTML, CSS and JavaScript.
