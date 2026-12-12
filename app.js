@@ -1,0 +1,472 @@
+/* FCE Practice — app logic (no framework, no build step). */
+
+const app = document.getElementById('app');
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+let currentPart = null;
+let timerId = null;
+let startTime = 0;
+let lastElapsed = 0;
+let lastAnswers = null;
+let lastResult = null;
+
+/* ---------- Utilities ---------- */
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function normalize(value) {
+  return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
+}
+
+function getProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(FCE_STORAGE_KEY) || '{}');
+  } catch (error) {
+    return {};
+  }
+}
+
+function saveProgress(progress) {
+  try {
+    localStorage.setItem(FCE_STORAGE_KEY, JSON.stringify(progress));
+  } catch (error) {
+    /* Private browsing can block storage; the site still works without it. */
+  }
+}
+
+function questionCount(part) {
+  return part.gaps ? Object.keys(part.gaps).length : part.questions.length;
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const s = (seconds % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function findPart(id) {
+  return FCE_PARTS.find((part) => part.id === id);
+}
+
+/* ---------- Grading ---------- */
+
+function expectedText(part, key) {
+  if (part.gaps) {
+    const gap = part.gaps[key];
+    if (part.type === 'gap-mc') {
+      return `${gap.answer}. ${gap.options[LETTERS.indexOf(gap.answer)]}`;
+    }
+    if (part.type === 'gapped-text') {
+      const sentence = part.sentences.find((item) => item.label === gap.answer);
+      return `${gap.answer}. ${sentence ? sentence.text : ''}`;
+    }
+    return gap.answer;
+  }
+  const question = part.questions.find((item) => String(item.id) === String(key));
+  if (question.options) {
+    return `${question.answer}. ${question.options[LETTERS.indexOf(question.answer)]}`;
+  }
+  return question.answer;
+}
+
+function isCorrect(part, key, value) {
+  const given = normalize(value);
+  if (!given) return false;
+
+  if (part.gaps) {
+    const gap = part.gaps[key];
+    if (part.type === 'gap-mc' || part.type === 'gapped-text') {
+      return value === gap.answer;
+    }
+    const accepted = [gap.answer].concat(gap.alternatives || []);
+    return accepted.some((item) => normalize(item) === given);
+  }
+
+  const question = part.questions.find((item) => String(item.id) === String(key));
+  return value === question.answer;
+}
+
+function grade(part, answers) {
+  const details = [];
+  let correct = 0;
+
+  if (part.gaps) {
+    Object.keys(part.gaps).forEach((number) => {
+      const gap = part.gaps[number];
+      const given = answers[`g${number}`] || '';
+      const ok = isCorrect(part, number, given);
+      if (ok) correct += 1;
+      details.push({
+        label: `Question ${number}`,
+        correct: ok,
+        given,
+        expected: expectedText(part, number),
+        explanation: gap.explanation
+      });
+    });
+  } else {
+    part.questions.forEach((question) => {
+      const given = answers[`q${question.id}`] || '';
+      const ok = isCorrect(part, question.id, given);
+      if (ok) correct += 1;
+      details.push({
+        label: `Question ${question.id}`,
+        correct: ok,
+        given,
+        expected: expectedText(part, question.id),
+        explanation: question.explanation
+      });
+    });
+  }
+
+  return { correct, total: details.length, details };
+}
+
+function feedbackHtml(detail) {
+  const answerLine = detail.correct
+    ? `Correct — ${esc(detail.expected)}`
+    : `Correct answer: ${esc(detail.expected)}`;
+  const givenLine = detail.correct
+    ? ''
+    : `<div class="neutral">You answered: ${detail.given ? esc(detail.given) : 'no answer'}</div>`;
+  return `<div class="feedback ${detail.correct ? 'good' : 'bad'}">
+    <strong>${answerLine}</strong>${givenLine}
+    <div>${esc(detail.explanation)}</div>
+  </div>`;
+}
+
+/* ---------- Timer ---------- */
+
+function startTimer() {
+  stopTimer();
+  startTime = Date.now();
+  timerId = setInterval(updateTimer, 1000);
+  updateTimer();
+}
+
+function updateTimer() {
+  const value = document.getElementById('timer-value');
+  if (!value || !currentPart) return;
+  const seconds = Math.floor((Date.now() - startTime) / 1000);
+  value.textContent = formatTime(seconds);
+  const pill = value.closest('.timer');
+  if (pill) pill.classList.toggle('over', seconds > currentPart.recommendedMinutes * 60);
+}
+
+function stopTimer() {
+  if (timerId) clearInterval(timerId);
+  timerId = null;
+}
+
+/* ---------- Rendering: shared pieces ---------- */
+
+function renderGap(part, number, answers, locked) {
+  const gap = part.gaps[number];
+  const key = `g${number}`;
+  const value = answers ? (answers[key] || '') : '';
+  const disabled = locked ? 'disabled' : '';
+  let control = '';
+
+  if (part.type === 'gap-mc') {
+    control = `<select class="gap-control" data-gap="${number}" ${disabled}>
+      <option value="">…</option>
+      ${gap.options.map((option, index) => `<option value="${LETTERS[index]}" ${value === LETTERS[index] ? 'selected' : ''}>${LETTERS[index]}. ${esc(option)}</option>`).join('')}
+    </select>`;
+  } else if (part.type === 'gap-open' || part.type === 'gap-word') {
+    const prompt = part.type === 'gap-word'
+      ? `<span class="prompt-word">${esc(gap.prompt)}</span>` : '';
+    control = `<input class="gap-control" type="text" data-gap="${number}" value="${esc(value)}" autocomplete="off" ${disabled}>${prompt}`;
+  } else if (part.type === 'gapped-text') {
+    control = `<select class="gap-control" data-gap="${number}" ${disabled}>
+      <option value="">Choose…</option>
+      ${part.sentences.map((sentence) => `<option value="${sentence.label}" ${value === sentence.label ? 'selected' : ''}>${sentence.label}. ${esc(sentence.text)}</option>`).join('')}
+    </select>`;
+  }
+
+  return `<span class="gap-number">${number}</span>${control}`;
+}
+
+function renderSegments(part, answers, locked) {
+  let html = '<div class="passage"><p>';
+  part.segments.forEach((segment) => {
+    if (segment.text !== undefined) {
+      html += esc(segment.text).replace(/\n\n/g, '</p><p>');
+    } else if (segment.gap) {
+      html += renderGap(part, segment.gap, answers, locked);
+    }
+  });
+  return `${html}</p></div>`;
+}
+
+function renderQuestionList(part, answers, locked, details) {
+  const detailMap = {};
+  (details || []).forEach((detail, index) => {
+    detailMap[detail.label.replace('Question ', '')] = detail;
+  });
+
+  return part.questions.map((question) => {
+    const key = `q${question.id}`;
+    const given = answers ? (answers[key] || '') : '';
+    const detail = detailMap[String(question.id)];
+    let body = '';
+
+    if (question.options) {
+      body = `<div class="options">${question.options.map((option, index) => {
+        const letter = LETTERS[index];
+        const selected = given === letter;
+        let className = 'option';
+        if (locked) {
+          if (letter === question.answer) className += ' correct';
+          else if (selected) className += ' wrong';
+        }
+        return `<label class="${className}">
+          <input type="radio" name="${key}" value="${letter}" ${selected ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+          <span><strong>${letter}.</strong> ${esc(option)}</span>
+        </label>`;
+      }).join('')}</div>`;
+    } else {
+      const letters = part.id === 'part5' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+      body = `<div class="match-row"><select data-q="${question.id}" ${locked ? 'disabled' : ''}>
+        <option value="">Choose…</option>
+        ${letters.map((letter) => `<option value="${letter}" ${given === letter ? 'selected' : ''}>Text ${letter}</option>`).join('')}
+      </select></div>`;
+    }
+
+    return `<div class="question">
+      <div class="question-title"><span class="qnum">${question.id}</span>${esc(question.text)}</div>
+      ${body}
+      ${locked && detail ? feedbackHtml(detail) : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Rendering: views ---------- */
+
+function renderHome() {
+  stopTimer();
+  currentPart = null;
+  lastAnswers = null;
+  lastResult = null;
+
+  const progress = getProgress();
+  const attempted = FCE_PARTS.filter((part) => progress[part.id]);
+  const average = attempted.length
+    ? Math.round(attempted.reduce((sum, part) => sum + (progress[part.id].best / questionCount(part)) * 100, 0) / attempted.length)
+    : 0;
+  const totalAttempts = attempted.reduce((sum, part) => sum + (progress[part.id].attempts || 0), 0);
+
+  const cards = FCE_PARTS.map((part) => {
+    const record = progress[part.id];
+    const best = record
+      ? `<div class="part-best">Best: ${record.best}/${questionCount(part)}</div>` : '';
+    return `<article class="part-card">
+      <div class="part-top">
+        <span class="part-number">${part.number}</span>
+        <h3 class="part-title">${esc(part.title)}</h3>
+      </div>
+      <span class="tag ${part.skill === 'Reading' ? 'reading' : ''}">${esc(part.skill)}</span>
+      <p class="desc">${esc(part.description)}</p>
+      <div class="part-meta"><span>${questionCount(part)} questions</span><span>~${part.recommendedMinutes} min</span></div>
+      ${best}
+      <button class="primary-button" data-start="${part.id}" type="button">${record ? 'Practise again' : 'Start practice'}</button>
+    </article>`;
+  }).join('');
+
+  app.innerHTML = `
+    <section class="hero">
+      <h2>Reading &amp; Use of English</h2>
+      <p>Work through all eight parts of the B2 First paper. Get instant feedback with explanations, practise against the clock, and track your best scores as you go.</p>
+    </section>
+    <section class="stats" aria-label="Your progress">
+      <div class="stat"><strong>${attempted.length}/${FCE_PARTS.length}</strong><span>parts attempted</span></div>
+      <div class="stat"><strong>${average}%</strong><span>average best score</span></div>
+      <div class="stat"><strong>${totalAttempts}</strong><span>exercises completed</span></div>
+    </section>
+    <section class="part-grid">${cards}</section>`;
+}
+
+function renderExercise(answers = null) {
+  const part = currentPart;
+  const locked = answers !== null;
+  const details = locked ? lastResult.result.details : null;
+  const timerMarkup = locked
+    ? `<div class="timer"><span class="dot"></span><span id="timer-value">${formatTime(lastElapsed)}</span><small>time taken</small></div>`
+    : `<div class="timer"><span class="dot"></span><span id="timer-value">00:00</span><small>suggested ${part.recommendedMinutes} min</small></div>`;
+
+  let content = '';
+
+  if (part.type === 'gap-mc' || part.type === 'gap-open' || part.type === 'gap-word' || part.type === 'gapped-text') {
+    let bank = '';
+    if (part.type === 'gapped-text') {
+      bank = `<section class="panel"><h3>Sentences A–H</h3><div class="sentence-bank">
+        ${part.sentences.map((sentence) => `<div class="sentence"><span>${sentence.label}.</span><span>${esc(sentence.text)}</span></div>`).join('')}
+      </div></section>`;
+    }
+    content = `${bank}<section class="panel"><h3>Text</h3>${renderSegments(part, answers, locked)}</section>`;
+
+    if (locked) {
+      content += `<section class="panel"><h3>Answer review</h3>
+        ${details.map((detail) => `<div class="review-item">
+          <div class="review-head"><strong>${detail.label}</strong>
+            <span class="review-answer ${detail.correct ? 'good' : 'bad'}">${detail.correct ? '✓' : '✗'} ${esc(detail.expected)}</span></div>
+          ${detail.correct ? '' : `<p class="review-explain">You answered: ${detail.given ? esc(detail.given) : 'no answer'}</p>`}
+          <p class="review-explain">${esc(detail.explanation)}</p>
+        </div>`).join('')}
+      </section>`;
+    }
+  } else {
+    let source = '';
+    if (part.type === 'matching') {
+      source = `<section class="panel"><h3>Texts</h3><div class="text-grid">
+        ${part.texts.map((text) => `<div class="text-card"><h4>${text.label}. ${esc(text.title)}</h4><p>${esc(text.body)}</p></div>`).join('')}
+      </div></section>`;
+    } else if (part.type === 'reading-mc') {
+      source = `<section class="panel"><h3>Article</h3><div class="passage">
+        ${part.passage.split('\n\n').map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}
+      </div></section>`;
+    }
+    content = `${source}<section class="panel"><h3>Questions</h3>${renderQuestionList(part, answers, locked, details)}</section>`;
+  }
+
+  const actions = locked
+    ? `<div class="actions">
+        <button class="primary-button" id="retry" type="button">Try again</button>
+        ${nextPartButton()}
+        <button class="secondary-button" id="back-home" type="button">All parts</button>
+      </div>`
+    : `<div class="actions">
+        <button class="primary-button" id="submit-exercise" type="button">Submit answers</button>
+        <button class="secondary-button" id="back-home" type="button">Save &amp; exit</button>
+      </div>`;
+
+  app.innerHTML = `
+    <button class="back-link" id="back-home-top" type="button">← Back to all parts</button>
+    <header class="exercise-head">
+      <div>
+        <span class="tag ${part.skill === 'Reading' ? 'reading' : ''}">Part ${part.number} · ${esc(part.skill)}</span>
+        <h2>${esc(part.title)}</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px">${questionCount(part)} questions · suggested time ${part.recommendedMinutes} minutes</p>
+      </div>
+      ${timerMarkup}
+    </header>
+    <div class="instructions">${esc(part.instructions)}</div>
+    ${content}
+    ${actions}`;
+
+  if (!locked) startTimer();
+}
+
+function nextPartButton() {
+  const index = FCE_PARTS.findIndex((part) => part.id === currentPart.id);
+  if (index < 0 || index >= FCE_PARTS.length - 1) return '';
+  return `<button class="secondary-button" data-next="${FCE_PARTS[index + 1].id}" type="button">Next part →</button>`;
+}
+
+function renderResults() {
+  const { result, elapsed, part } = lastResult;
+  const percent = Math.round((result.correct / result.total) * 100);
+  const message = percent >= 80 ? 'Excellent work!' : percent >= 60 ? 'Good progress — review the explanations below.' : 'Keep going — the explanations below will help.';
+
+  app.innerHTML = `
+    <button class="back-link" id="back-home-top" type="button">← Back to all parts</button>
+    <section class="result-hero">
+      <div>
+        <h2>Part ${part.number} complete</h2>
+        <p>${esc(message)} Your best score has been saved on this device.</p>
+      </div>
+      <div class="score-badge"><strong>${percent}%</strong><span>${result.correct} of ${result.total} correct</span></div>
+    </section>
+    <section class="stats" aria-label="Session details">
+      <div class="stat"><strong>${formatTime(elapsed)}</strong><span>time taken</span></div>
+      <div class="stat"><strong>${part.recommendedMinutes} min</strong><span>suggested time</span></div>
+      <div class="stat"><strong>${getProgress()[part.id].attempts}</strong><span>attempts on this part</span></div>
+    </section>
+    <div class="actions">
+      <button class="primary-button" id="retry" type="button">Try again</button>
+      ${nextPartButton()}
+      <button class="secondary-button" id="review-answers" type="button">Review answers</button>
+      <button class="secondary-button" id="back-home" type="button">All parts</button>
+    </div>`;
+}
+
+/* ---------- Actions ---------- */
+
+function startExercise(partId) {
+  const part = findPart(partId);
+  if (!part) return;
+  stopTimer();
+  currentPart = part;
+  lastAnswers = null;
+  lastResult = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderExercise();
+}
+
+function collectAnswers() {
+  const answers = {};
+  document.querySelectorAll('[data-gap]').forEach((element) => {
+    answers[`g${element.dataset.gap}`] = element.value.trim();
+  });
+  document.querySelectorAll('[data-q]').forEach((element) => {
+    answers[`q${element.dataset.q}`] = element.value;
+  });
+  if (currentPart.questions) {
+    currentPart.questions.forEach((question) => {
+      if (question.options) {
+        const selected = document.querySelector(`input[name="q${question.id}"]:checked`);
+        answers[`q${question.id}`] = selected ? selected.value : '';
+      }
+    });
+  }
+  return answers;
+}
+
+function submitExercise() {
+  if (!currentPart || lastResult) return;
+  stopTimer();
+  lastElapsed = Math.floor((Date.now() - startTime) / 1000);
+  lastAnswers = collectAnswers();
+  const result = grade(currentPart, lastAnswers);
+  lastResult = { part: currentPart, answers: lastAnswers, result, elapsed: lastElapsed };
+
+  const progress = getProgress();
+  const previous = progress[currentPart.id] || { best: 0, attempts: 0 };
+  progress[currentPart.id] = {
+    best: Math.max(previous.best || 0, result.correct),
+    total: result.total,
+    attempts: (previous.attempts || 0) + 1,
+    lastDate: new Date().toISOString()
+  };
+  saveProgress(progress);
+
+  renderResults();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- Events ---------- */
+
+app.addEventListener('click', (event) => {
+  const start = event.target.closest('[data-start]');
+  if (start) { startExercise(start.dataset.start); return; }
+
+  if (event.target.closest('#submit-exercise')) { submitExercise(); return; }
+  if (event.target.closest('#retry')) { startExercise(currentPart.id); return; }
+  if (event.target.closest('#review-answers')) { renderExercise(lastAnswers); return; }
+  if (event.target.closest('#back-home') || event.target.closest('#back-home-top')) { renderHome(); return; }
+
+  const next = event.target.closest('[data-next]');
+  if (next) { startExercise(next.dataset.next); }
+});
+
+document.getElementById('reset-progress').addEventListener('click', () => {
+  if (window.confirm('Delete all saved scores from this browser? This cannot be undone.')) {
+    saveProgress({});
+    renderHome();
+  }
+});
+
+renderHome();
