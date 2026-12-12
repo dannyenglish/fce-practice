@@ -454,6 +454,7 @@ function renderResults() {
       <div class="stat"><strong>${part.recommendedMinutes} min</strong><span>suggested time</span></div>
       <div class="stat"><strong>${getProgress()[part.id].attempts}</strong><span>attempts on this part</span></div>
     </section>
+    ${renderGrammarFocus(part, result.details)}
     <section class="panel quick-review" aria-label="Quick review">
       <h3>Quick review</h3>
       ${result.details.map((detail) => `<div class="review-item">
@@ -465,7 +466,6 @@ function renderResults() {
         <p class="review-explain">${esc(detail.explanation)}</p>
       </div>`).join('')}
     </section>
-    ${renderGrammarFocus(part, result.details)}
     <div class="action-bar">
       <button class="primary-button" id="retry" type="button">Try again</button>
       ${nextPartButton()}
