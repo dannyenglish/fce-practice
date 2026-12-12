@@ -404,6 +404,37 @@ function nextPartButton() {
   return `<button class="secondary-button" data-next="${FCE_PARTS[index + 1].id}" type="button">Next part →</button>`;
 }
 
+function renderGrammarFocus(part, details) {
+  const notes = GRAMMAR_NOTES[part.id] || [];
+  if (!notes.length) return '';
+
+  const wrong = details
+    .filter((detail) => !detail.correct)
+    .map((detail) => Number(detail.label.replace('Question ', '')));
+
+  const ordered = notes.slice().sort((a, b) => {
+    const aHit = a.questions.some((number) => wrong.includes(number)) ? 0 : 1;
+    const bHit = b.questions.some((number) => wrong.includes(number)) ? 0 : 1;
+    return aHit - bHit;
+  });
+
+  const intro = wrong.length
+    ? `Based on the ${wrong.length} question${wrong.length === 1 ? '' : 's'} you missed. Points linked to those answers come first.`
+    : 'A few language points worth remembering from this part.';
+
+  return `<section class="panel grammar-focus" aria-label="Grammar focus">
+    <h3>Grammar focus — hints to fix your answers</h3>
+    <p class="grammar-intro">${esc(intro)}</p>
+    ${ordered.map((note) => {
+      const hit = note.questions.some((number) => wrong.includes(number));
+      return `<div class="grammar-item ${hit ? 'flagged' : ''}">
+        <h4>${esc(note.title)}${hit ? ' <span class="grammar-flag">Your mistakes</span>' : ''}</h4>
+        <p>${esc(note.body)}</p>
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+
 function renderResults() {
   const { result, elapsed, part } = lastResult;
   const percent = Math.round((result.correct / result.total) * 100);
@@ -434,6 +465,7 @@ function renderResults() {
         <p class="review-explain">${esc(detail.explanation)}</p>
       </div>`).join('')}
     </section>
+    ${renderGrammarFocus(part, result.details)}
     <div class="action-bar">
       <button class="primary-button" id="retry" type="button">Try again</button>
       ${nextPartButton()}

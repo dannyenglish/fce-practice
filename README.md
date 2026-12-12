@@ -7,6 +7,7 @@ A free, static practice site for the **Cambridge B2 First (FCE) Reading and Use 
 - One full exercise for each of the eight parts: multiple-choice cloze, open cloze, word formation, multiple-choice vocabulary, two multiple-matching tasks, gapped text and multiple-choice comprehension.
 - Instant marking with a short explanation for every answer.
 - A quick review at the end of each exercise: every answer and explanation on the results page, plus an optional full walkthrough in context.
+- A Grammar focus section that highlights the language points behind the questions the student missed, so they can fix the underlying issue rather than just note the answer.
 - Count-up timer with a suggested time per part (turns red when you go over).
 - Best scores, attempt counts and an overall average saved in the browser with `localStorage`.
 - No build step, no dependencies, no server: plain HTML, CSS and JavaScript.
@@ -32,6 +33,8 @@ All exercises live in `data.js` as a single `FCE_PARTS` array. Each part has:
 - either `segments` + `gaps` (gap-based parts) or `texts`/`passage` + `questions`
 
 Each gap or question carries an `answer` and an `explanation`. For `gap-open` and `gap-word`, `alternatives` lists other acceptable answers.
+
+`GRAMMAR_NOTES` in the same file holds the part-by-part grammar hints shown after an exercise. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged.
 
 Progress is stored under the key `fce-practice-progress-v1` in `localStorage`; the **Reset progress** button clears it.
 

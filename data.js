@@ -399,3 +399,51 @@ const FCE_PARTS = [
 ];
 
 const FCE_STORAGE_KEY = 'fce-practice-progress-v1';
+
+/* Grammar and language notes shown on the results page. `questions` lists the
+   question numbers each note helps with, so mistakes can be prioritised. */
+const GRAMMAR_NOTES = {
+  part1: [
+    { title: 'Collocations are learned as chunks', questions: [1, 2, 5, 6, 7], body: 'FCE tests which words naturally go together: “regarded as”, “suffer from”, “make a significant difference”, “run a marathon”, “reduce stress”. A dictionary example sentence is more useful than a direct translation.' },
+    { title: 'Transitive or intransitive?', questions: [3], body: '“Increase” is transitive and takes an object (“increases the flow”). “Rise” is intransitive (“the flow rises”) and cannot take an object.' },
+    { title: 'Adverbs describe how something is done', questions: [4], body: 'An adverb modifies a verb: “think clearly”. The other options change the meaning or do not collocate with “think”.' },
+    { title: 'Countable vs uncountable nouns', questions: [8], body: '“Equipment” is uncountable, so it cannot take “a” or a plural ending. Compare “a tool”, “a device”, “an instrument”.' }
+  ],
+  part2: [
+    { title: 'Linking words carry the logic', questions: [1, 2, 5, 8], body: '“Since” links a present perfect to a starting point; “while” sets up a contrast; “that” introduces a reported clause; “that is why” introduces a result.' },
+    { title: 'Comparatives need their partner', questions: [3], body: 'When you see “than”, the word before it must be comparative: “more important than”, not “important than”.' },
+    { title: 'Prepositions after nouns and adjectives', questions: [4, 7], body: '“Access to” and “regardless of” are fixed combinations. Learn the preposition together with the word it follows.' },
+    { title: 'Articles before singular countable nouns', questions: [6], body: 'A singular countable noun such as “place” needs a determiner: “a place where…”.' }
+  ],
+  part3: [
+    { title: 'Work out the word class first', questions: [1, 2, 4, 5, 6], body: 'Look at the position of the gap. After “improve” or “is” you need a noun; before a noun you need an adjective; before a verb you usually need an adverb.' },
+    { title: '“Worth” takes an -ing form', questions: [7], body: 'Use “worth considering”, “worth visiting”, etc. The -ing form follows “worth” even though the meaning is passive.' },
+    { title: 'Effect or affect?', questions: [8], body: '“Effect” is the noun meaning result; “affect” is normally the verb meaning to influence. “Have a positive effect on” is the phrase used here.' },
+    { title: 'Derivation changes meaning', questions: [3], body: '“Harm” plus the suffix “-ful” gives the adjective “harmful”, which is followed by “to”.' }
+  ],
+  part4: [
+    { title: 'Phrasal verbs: the particle matters', questions: [2, 5], body: '“Look into” means investigate, while “look after” means take care of. “Make up an excuse” is fixed — you cannot “do up” an excuse.' },
+    { title: 'Verb + noun partnerships', questions: [1, 3, 4], body: 'Learn common pairs as units: “widely welcomed”, “collect data”, “a great success”. A wrong option often makes grammatical sense but is not idiomatic.' },
+    { title: 'Adjectives that look similar', questions: [6], body: '“Conflicting” describes statements that disagree with each other; “confusing” describes something that makes a person confused.' }
+  ],
+  part5: [
+    { title: 'Match meaning, not identical words', questions: [1, 2, 3, 4, 5, 6], body: 'Questions use paraphrase: “motivated by” matches “wanted to”, and “practical reason” matches “needed … for work”. Look for synonyms, not word-for-word repeats.' },
+    { title: 'Notice time and cause markers', questions: [2, 3, 4], body: 'Words such as “until”, “only when”, “because” and “after” often signal the exact point the question is testing.' },
+    { title: 'Track reference words', questions: [5], body: '“This helped most” refers back to a method mentioned earlier in the same text. Follow “this”, “it” and “they” back to their source.' }
+  ],
+  part6: [
+    { title: 'Reference words look backwards', questions: [1, 2, 3, 5], body: '“This”, “these” and “the schemes” must refer to something in the previous sentence. Check that the reference has a clear target.' },
+    { title: 'Linkers show direction', questions: [2, 6, 7], body: '“As a result” gives a consequence, “however” signals contrast, and “this is why” gives a response to a problem.' },
+    { title: 'One sentence opens each new topic', questions: [4], body: 'A new paragraph usually starts with a general statement before the example. Here the environmental-benefits sentence comes before the bike-sharing example.' }
+  ],
+  part7: [
+    { title: 'Underline the exact match in the text', questions: [1, 3, 5, 7, 8, 10], body: 'Questions paraphrase a single phrase: “with my sister” means a family member, and “exhausting” means physically demanding. Find the phrase before choosing.' },
+    { title: 'Watch for near misses', questions: [2, 4, 6, 9], body: 'Several texts may mention similar topics. Check the detail: who helped whom, who found what rewarding, and who saw what.' },
+    { title: 'Each text can be used twice', questions: [1, 10], body: 'Do not eliminate a text after one match. In Part 7 each text usually matches two statements.' }
+  ],
+  part8: [
+    { title: 'Separate fact from the writer’s view', questions: [1, 4], body: 'Main-idea questions ask for the writer’s argument, not a detail. Look for evaluative words such as “vital” or “crucial”.' },
+    { title: 'Use the exact wording for detail questions', questions: [2, 3, 5], body: 'Find the sentence that states the fact (“most forgetting happens in the first hour”) and match it directly to the option.' },
+    { title: 'Infer from contrast markers', questions: [6], body: '“Interestingly” and “but” introduce a shift. The final paragraph turns forgetting from a problem into a possible creative advantage.' }
+  ]
+};

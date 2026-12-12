@@ -354,6 +354,29 @@ select.gap-control.wrong, input.gap-control.wrong { border-color: var(--bad); ba
 .quick-review .review-item { padding: 12px 0; }
 .quick-review .review-answer { font-size: 13px; }
 
+.grammar-intro { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.grammar-item { padding: 12px 0; border-top: 1px solid var(--line); }
+.grammar-item:first-of-type { border-top: none; }
+.grammar-item h4 { margin: 0 0 4px; font-size: 14px; }
+.grammar-item p { margin: 0; font-size: 13.5px; color: #3c4a63; }
+.grammar-item.flagged {
+  background: #fff8e8;
+  border-left: 3px solid var(--warn);
+  border-radius: 0 8px 8px 0;
+  padding-left: 12px;
+}
+.grammar-flag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--warn);
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
 .site-footer {
   text-align: center;
   color: var(--muted);
