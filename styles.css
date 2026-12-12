@@ -457,6 +457,22 @@ button, select, input, .option { touch-action: manipulation; }
   .action-bar button { flex: 1 1 140px; width: 100%; }
 
   .feedback { font-size: 13px; }
+  .quick-review {
+    max-height: 320px;
+    padding: 0 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .quick-review h3 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding: 14px 0 8px;
+    margin: 0 0 4px;
+    box-shadow: 0 1px 0 var(--line);
+  }
   .result-hero { padding: 20px; }
   .result-hero h2 { font-size: 20px; }
   .score-badge { width: 100%; }
