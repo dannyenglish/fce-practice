@@ -11,6 +11,7 @@ A free, static practice site for the **Cambridge B2 First (FCE) Reading and Use 
 - A Grammar focus section that highlights the language points behind the questions the student missed, so they can fix the underlying issue rather than just note the answer.
 - Count-up timer with a suggested time per part (turns red when you go over).
 - Best scores, attempt counts and an overall average saved in the browser with `localStorage`.
+- Playful "magic exam world" theme: starry deep-space background, floating owl mascot, colour-coded stages and glowing accents. Fully responsive, with reduced-motion support.
 - No build step, no dependencies, no server: plain HTML, CSS and JavaScript.
 
 ## Run locally

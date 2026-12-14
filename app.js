@@ -267,6 +267,7 @@ function renderHome() {
     const best = record
       ? `<div class="part-best">Best: ${record.best}/${questionCount(part)}</div>` : '';
     return `<article class="part-card">
+      <span class="stage-label">Stage ${String(part.number).padStart(2, '0')}</span>
       <div class="part-top">
         <span class="part-number">${part.number}</span>
         <h3 class="part-title">${esc(part.title)}</h3>
@@ -281,9 +282,14 @@ function renderHome() {
 
   app.innerHTML = `
     <section class="hero">
-      <span class="eyebrow">Cambridge B2 First · exam practice</span>
-      <h2>Reading &amp; Use of English</h2>
-      <p>Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.</p>
+      <div class="hero-copy">
+        <span class="eyebrow">Cambridge B2 First · exam practice</span>
+        <h2>Reading &amp; <em>Use of English</em></h2>
+        <p>Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.</p>
+      </div>
+      <div class="mascot-wrap">
+        <img class="mascot" src="assets/mascot.png" alt="Friendly owl mascot holding a magic wand" width="512" height="512">
+      </div>
     </section>
     <section class="test-picker" aria-label="Choose test version">
       <span class="test-picker-label">Test version</span>
