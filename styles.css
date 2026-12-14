@@ -343,6 +343,65 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 }
 .stat span { font-size: 12px; color: var(--muted); font-weight: 600; }
 
+/* ---------- Points + ranks ---------- */
+.points-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 203, 92, 0.14);
+  border: 1px solid rgba(255, 203, 92, 0.45);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.points-star { color: var(--gold); }
+.points-chip .points-star { font-size: 14px; line-height: 1; }
+
+.rank-panel {
+  background: linear-gradient(150deg, rgba(34, 42, 104, 0.92), rgba(21, 26, 69, 0.92));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin: 0 0 20px;
+  box-shadow: var(--shadow);
+}
+.rank-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rank-top .points-star { font-size: 26px; line-height: 1; }
+.rank-total { display: flex; flex-direction: column; }
+.rank-total strong {
+  font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+  font-size: 25px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.rank-total span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.rank-badge {
+  margin-left: auto;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(255, 203, 92, 0.45);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+}
+.rank-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  margin: 14px 0 8px;
+}
+.rank-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s ease; }
+.rank-note { margin: 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.rank-rules { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); opacity: 0.85; }
+.result-hero .points-earned { margin: 8px 0 0; color: var(--gold); font-weight: 800; font-size: 13.5px; }
+.result-hero .points-earned.quiet { color: #c3bce8; font-weight: 600; }
+
 /* ---------- Stage-style part cards ---------- */
 .part-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .part-card {
@@ -909,6 +968,9 @@ button.word-chip:focus-visible, .gap-slot:focus-visible { outline: 2px solid var
   .ghost-button { padding: 8px 10px; font-size: 12px; }
   .header-actions { gap: 6px; }
   .sound-button, .theme-button { padding: 8px 10px; }
+  .points-chip { padding: 7px 8px; font-size: 12px; }
+  .rank-panel { padding: 15px 16px; }
+  .rank-total strong { font-size: 22px; }
   .sound-label, .theme-label { display: none; }
   .reset-long { display: none; }
   .reset-short { display: inline; }
@@ -1144,6 +1206,15 @@ button.word-chip:focus-visible, .gap-slot:focus-visible { outline: 2px solid var
 [data-theme="light"] .gap-slot.correct { border-color: #15803D; background: #DCFCE7; }
 [data-theme="light"] .gap-slot.wrong { border-color: #B91C1C; background: #FEE2E2; }
 [data-theme="light"] .drag-ghost { background: #0369A1; color: #FFFFFF; }
+[data-theme="light"] .points-chip { background: #FEF9C3; border-color: #F1DFA0; color: #92400E; }
+[data-theme="light"] .points-star { color: #B45309; }
+[data-theme="light"] .rank-panel { background: #F5F5F0; border-color: #C7D2DA; box-shadow: var(--shadow); }
+[data-theme="light"] .rank-track { background: #E2E8E6; }
+[data-theme="light"] .rank-fill { background: linear-gradient(90deg, #0284C7, #15803D); }
+[data-theme="light"] .rank-note, [data-theme="light"] .rank-rules, [data-theme="light"] .rank-total span { color: #4B5563; }
+[data-theme="light"] .rank-badge { background: #FEF9C3; border-color: #F1DFA0; color: #92400E; }
+[data-theme="light"] .result-hero .points-earned { color: #713F12; }
+[data-theme="light"] .result-hero .points-earned.quiet { color: #374151; }
 
 [data-theme="light"] .feedback { background: #F5F5F0; }
 [data-theme="light"] .feedback.good { border-color: #A7F3D0; }

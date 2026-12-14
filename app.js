@@ -223,6 +223,69 @@ function updateSoundButton() {
   button.title = soundEnabled ? 'Sound on — click to mute' : 'Sound off — click to enable';
 }
 
+/* ---------- Points ---------- */
+
+const POINTS_KEY = 'exam-practice-points-v1';
+const POINTS_PER_CORRECT = 10;
+const PERFECT_BONUS = 25;
+
+const RANKS = [
+  { min: 0, title: 'First steps' },
+  { min: 200, title: 'Explorer' },
+  { min: 600, title: 'Adventurer' },
+  { min: 1200, title: 'Scholar' },
+  { min: 2200, title: 'Star wizard' },
+  { min: 4000, title: 'Grand wizard' }
+];
+
+function getPoints() {
+  try { return Math.max(0, Number(localStorage.getItem(POINTS_KEY)) || 0); }
+  catch (error) { return 0; }
+}
+
+function addPoints(amount) {
+  const total = getPoints() + Math.max(0, amount);
+  try { localStorage.setItem(POINTS_KEY, String(total)); } catch (error) { /* storage may be blocked */ }
+  updatePointsChip();
+  return total;
+}
+
+function rankFor(points) {
+  let index = 0;
+  for (let i = 0; i < RANKS.length; i += 1) if (points >= RANKS[i].min) index = i;
+  const rank = RANKS[index];
+  const next = RANKS[index + 1] || null;
+  const progress = next ? Math.min(100, ((points - rank.min) / (next.min - rank.min)) * 100) : 100;
+  return { rank, next, progress, needed: next ? next.min - points : 0 };
+}
+
+function updatePointsChip() {
+  const points = getPoints();
+  const value = document.getElementById('points-value');
+  if (value) value.textContent = points.toLocaleString();
+  const chip = document.getElementById('points-chip');
+  if (chip) {
+    const label = `${points.toLocaleString()} points · ${rankFor(points).rank.title}`;
+    chip.title = label;
+    chip.setAttribute('aria-label', label);
+  }
+}
+
+function rankPanelHtml() {
+  const points = getPoints();
+  const { rank, next, progress, needed } = rankFor(points);
+  return `<section class="rank-panel" aria-label="Your points and rank">
+    <div class="rank-top">
+      <span class="points-star" aria-hidden="true">★</span>
+      <div class="rank-total"><strong>${points.toLocaleString()}</strong><span>points earned</span></div>
+      <span class="rank-badge">${esc(rank.title)}</span>
+    </div>
+    <div class="rank-track" role="progressbar" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next rank"><div class="rank-fill" style="width: ${progress}%"></div></div>
+    <p class="rank-note">${next ? `${needed.toLocaleString()} more points to reach ${esc(next.title)}` : 'You have reached the highest rank — brilliant work!'}</p>
+    <p class="rank-rules">Earn ${POINTS_PER_CORRECT} points for each correct answer that beats your best on a part, plus ${PERFECT_BONUS} for a perfect part. No points are ever taken away.</p>
+  </section>`;
+}
+
 function findPart(id) {
   return FCE_PARTS.find((part) => part.id === id);
 }
@@ -495,6 +558,7 @@ function renderHome() {
         ${Object.keys(activeTests()).map((id, index) => `<button class="test-button ${id === currentTestId ? 'active' : ''}" data-test="${id}" type="button" aria-pressed="${id === currentTestId}">Test ${index + 1}</button>`).join('')}
       </div>
     </section>
+    ${rankPanelHtml()}
     <section class="stats" aria-label="Your progress">
       <div class="stat"><strong>${attempted.length}/${FCE_PARTS.length}</strong><span>parts attempted</span></div>
       <div class="stat"><strong>${average}%</strong><span>average best score</span></div>
@@ -805,9 +869,12 @@ function renderGrammarFocus(part, details) {
 }
 
 function renderResults() {
-  const { result, elapsed, part } = lastResult;
+  const { result, elapsed, part, pointsGain, pointsTotal } = lastResult;
   const percent = Math.round((result.correct / result.total) * 100);
   const message = percent >= 80 ? 'Excellent work!' : percent >= 60 ? 'Good progress — review the explanations below.' : 'Keep going — the explanations below will help.';
+  const pointsLine = pointsGain > 0
+    ? `<p class="points-earned">★ +${pointsGain} points earned · ${pointsTotal.toLocaleString()} total</p>`
+    : '<p class="points-earned quiet">No new points this time — beat your best score on this part to earn more.</p>';
 
   app.innerHTML = `
     <button class="back-link" id="back-home-top" type="button">← Back to all parts</button>
@@ -815,6 +882,7 @@ function renderResults() {
       <div>
         <h2>Part ${part.number} complete</h2>
         <p>${esc(message)} Your best score has been saved on this device.</p>
+        ${pointsLine}
       </div>
       <div class="score-badge"><strong>${percent}%</strong><span>${result.correct} of ${result.total} correct</span></div>
     </section>
@@ -823,6 +891,7 @@ function renderResults() {
       <div class="stat"><strong>${part.recommendedMinutes} min</strong><span>suggested time</span></div>
       <div class="stat"><strong>${getProgress()[part.id].attempts}</strong><span>attempts on this part</span></div>
     </section>
+    ${rankPanelHtml()}
     ${renderGrammarFocus(part, result.details)}
     <section class="panel quick-review" aria-label="Quick review">
       <h3>Quick review</h3>
@@ -881,19 +950,26 @@ function submitExercise() {
   lastElapsed = Math.floor((Date.now() - startTime) / 1000);
   lastAnswers = collectAnswers();
   const result = grade(currentPart, lastAnswers);
-  lastResult = { part: currentPart, answers: lastAnswers, result, elapsed: lastElapsed };
   playResultSound(result);
 
   const progress = getProgress();
   const previous = progress[currentPart.id] || { best: 0, attempts: 0 };
+  /* Points reward improvement, not repetition, so replaying a part cannot farm them. */
+  const improvement = Math.max(0, result.correct - (previous.best || 0));
+  const perfectBonus = result.correct === result.total && !previous.perfectBonus ? PERFECT_BONUS : 0;
+  const pointsGain = improvement * POINTS_PER_CORRECT + perfectBonus;
+  const pointsTotal = addPoints(pointsGain);
+
   progress[currentPart.id] = {
     best: Math.max(previous.best || 0, result.correct),
     total: result.total,
     attempts: (previous.attempts || 0) + 1,
+    perfectBonus: Boolean(previous.perfectBonus) || perfectBonus > 0,
     lastDate: new Date().toISOString()
   };
   saveProgress(progress);
 
+  lastResult = { part: currentPart, answers: lastAnswers, result, elapsed: lastElapsed, pointsGain, pointsTotal };
   renderResults();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1057,4 +1133,5 @@ document.getElementById('reset-progress').addEventListener('click', () => {
 
 applyTheme();
 updateSoundButton();
+updatePointsChip();
 renderHome();
