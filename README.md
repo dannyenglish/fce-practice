@@ -1,11 +1,11 @@
 # Cambridge Exam Practice
 
-A free, static practice site for **A2 Key (KEY)**, **B1 Preliminary (PET)** and **B2 First (FCE)**.
+A free, static practice site for **A2 Flyers (FLYERS)**, **A2 Key (KEY)**, **B1 Preliminary (PET)** and **B2 First (FCE)**.
 
 ## Features
 
-- An exam-level switch on the home screen: **KEY · A2 Key**, **PET · B1 Preliminary** or **FCE · B2 First**. The header and intro change with the selected level.
-- Five complete versions of each level (605 questions in total). FCE covers all eight parts of Reading & Use of English; PET covers six reading parts; KEY covers the five auto-markable reading parts of A2 Key (short messages, multiple matching, longer-text multiple choice, multiple-choice cloze and open cloze).
+- An exam-level switch on the home screen: **FLYERS · A2 Flyers**, **KEY · A2 Key**, **PET · B1 Preliminary** or **FCE · B2 First**. The header and intro change with the selected level.
+- Five complete versions of each level (750 questions in total). FCE covers all eight parts of Reading & Use of English; PET covers six reading parts; KEY covers the five auto-markable reading parts of A2 Key; FLYERS covers five child-friendly read-and-answer parts of A2 Flyers (short messages, matching, a short story, choosing words for gaps and completing an email).
 - Progress is tracked separately for each level and each version.
 - Instant marking with a short explanation for every answer.
 - A quick review at the end of each exercise: every answer and explanation on the results page, plus an optional full walkthrough in context.
@@ -36,6 +36,8 @@ The site is designed for GitHub Pages. Push the contents of this directory to a 
 
 **KEY:** version 1 lives in `key-data.js` as `KEY_PARTS_V1`. Versions 2–3 are in `key-extra.js` and versions 4–5 in `key-more.js`; versions are registered in `KEY_TESTS`.
 
+**FLYERS:** version 1 lives in `flyers-data.js` as `FLYERS_PARTS_V1`. Versions 2–3 are in `flyers-extra.js` and versions 4–5 in `flyers-more.js`; versions are registered in `FLYERS_TESTS`.
+
 Level metadata and storage keys are defined in `app.js` under `LEVELS`. Each part has:
 
 - `id`, `number`, `title`, `skill`, `description`, `instructions`, `recommendedMinutes`
@@ -44,11 +46,11 @@ Level metadata and storage keys are defined in `app.js` under `LEVELS`. Each par
 
 Each gap or question carries an `answer` and an `explanation`. For `gap-open` and `gap-word`, `alternatives` lists other acceptable answers.
 
-`GRAMMAR_NOTES`, `PET_GRAMMAR_NOTES` and `KEY_GRAMMAR_NOTES` hold the B2, B1 and A2 grammar hints. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged.
+`GRAMMAR_NOTES`, `PET_GRAMMAR_NOTES`, `KEY_GRAMMAR_NOTES` and `FLYERS_GRAMMAR_NOTES` hold the B2, B1 and A2 hints. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged. Flyers uses a friendlier “Language focus” heading for younger learners.
 
 Progress is stored under `<level>-practice-progress-v1:<testId>` (for example `key-practice-progress-v1:test3`), so each version and level keeps its own scores. The **Reset** button clears only the currently selected version. The sound preference is stored separately under `exam-practice-sound-v1` and the theme under `exam-practice-theme-v1` (`light` or `night`, default `night`); both are shared by all levels.
 
-A2 Key Writing (Parts 6–7) and PET Writing need human marking, so only the auto-markable reading parts are included.
+Flyers Speaking and Writing, A2 Key Writing (Parts 6–7) and PET Writing need human marking or audio, so only the auto-markable reading parts are included.
 
 ## Note
 

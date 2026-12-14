@@ -43,6 +43,20 @@ const LEVELS = {
     tests: KEY_TESTS,
     notes: () => KEY_GRAMMAR_NOTES,
     storageKey: (testId) => `${KEY_STORAGE_KEY}:${testId}`
+  },
+  flyers: {
+    id: 'flyers',
+    label: 'FLYERS · A2 Flyers',
+    brand: 'FLY',
+    brandTitle: 'FLYERS Practice',
+    brandSub: 'Reading &amp; Writing · A2 Flyers',
+    eyebrow: 'Cambridge A2 Flyers · exam practice',
+    title: 'Reading &amp; <em>Writing practice</em>',
+    intro: 'Work through five read-and-answer parts of the A2 Flyers paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
+    tests: FLYERS_TESTS,
+    notes: () => FLYERS_GRAMMAR_NOTES,
+    focusTitle: 'Language focus — hints to fix your answers',
+    storageKey: (testId) => `${FLYERS_STORAGE_KEY}:${testId}`
   }
 };
 
@@ -629,7 +643,7 @@ function renderGrammarFocus(part, details) {
     : 'A few language points worth remembering from this part.';
 
   return `<section class="panel grammar-focus" aria-label="Grammar focus">
-    <h3>Grammar focus — hints to fix your answers</h3>
+    <h3>${esc(currentLevel().focusTitle || 'Grammar focus — hints to fix your answers')}</h3>
     <p class="grammar-intro">${esc(intro)}</p>
     ${ordered.map((note) => {
       const hit = note.questions.some((number) => wrong.includes(number));
