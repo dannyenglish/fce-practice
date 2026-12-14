@@ -117,17 +117,20 @@ function formatTime(seconds) {
 const THEME_KEY = 'exam-practice-theme-v1';
 
 function loadTheme() {
-  try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'night'; }
-  catch (error) { return 'night'; }
+  /* Day mode is the default; only an explicit saved night choice overrides it. */
+  try { return localStorage.getItem(THEME_KEY) === 'night' ? 'night' : 'light'; }
+  catch (error) { return 'light'; }
 }
 
 let currentTheme = loadTheme();
 
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', currentTheme);
+  const isLight = currentTheme === 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isLight ? '#F5F5F0' : '#080b28');
   const button = document.getElementById('theme-toggle');
   if (!button) return;
-  const isLight = currentTheme === 'light';
   button.classList.toggle('day', isLight);
   button.setAttribute('aria-pressed', String(isLight));
   button.setAttribute('aria-label', isLight ? 'Switch to night mode' : 'Switch to day mode');
