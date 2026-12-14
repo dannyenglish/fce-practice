@@ -52,7 +52,7 @@ const LEVELS = {
     brandSub: 'Reading &amp; Writing · A2 Flyers',
     eyebrow: 'Cambridge A2 Flyers · exam practice',
     title: 'Reading &amp; <em>Writing practice</em>',
-    intro: 'Work through five read-and-answer parts of the A2 Flyers paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
+    intro: 'Practise the six auto-markable parts of the A2 Flyers Reading and Writing paper: word meanings, dialogue completion, word-box gaps, a three-option cloze, story sentences and a diary. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go. The picture-story writing task needs a teacher to mark, so it is not included here.',
     tests: FLYERS_TESTS,
     notes: () => FLYERS_GRAMMAR_NOTES,
     focusTitle: 'Language focus — hints to fix your answers',
@@ -526,7 +526,17 @@ function renderExercise(answers = null) {
         ${part.sentences.map((sentence) => `<div class="sentence"><span>${sentence.label}.</span><span>${esc(sentence.text)}</span></div>`).join('')}
       </div></section>`;
     }
-    content = `${bank}<section class="panel"><h3>Text</h3>${renderSegments(part, answers, locked)}</section>`;
+    if (part.wordBank) {
+      bank += `<section class="panel"><h3>Word bank</h3><div class="word-bank">
+        ${part.wordBank.map((word) => `<span class="word-chip">${esc(word)}</span>`).join('')}
+      </div></section>`;
+    }
+    if (part.passage) {
+      bank += `<section class="panel"><h3>${esc(part.passageTitle || 'Story')}</h3><div class="passage">
+        ${part.passage.split('\n\n').map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}
+      </div></section>`;
+    }
+    content = `${bank}<section class="panel"><h3>${esc(part.segmentsTitle || 'Text')}</h3>${renderSegments(part, answers, locked)}</section>`;
 
     if (locked) {
       content += `<section class="panel"><h3>Answer review</h3>

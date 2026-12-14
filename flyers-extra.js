@@ -1,144 +1,198 @@
-/* A2 Flyers papers — versions 2 and 3. */
+/* A2 Flyers papers — versions 2 and 3, using the real Reading and Writing task types. */
 
 FLYERS_TESTS.test2 = [
   {
     id: 'part1',
     number: 1,
-    title: 'Short messages',
+    title: 'Words and meanings',
     skill: 'Reading',
-    description: 'Six short notices and messages with easy multiple-choice questions.',
-    instructions: 'Read each text and choose the best answer, A, B or C.',
+    description: 'Choose the right word from a box of fifteen to match ten definitions.',
+    instructions: 'Look and read. Choose the correct words and write them on the lines. There are fifteen words but only ten sentences.',
+    segmentsTitle: 'Definitions',
     recommendedMinutes: 6,
-    type: 'reading-mc',
-    passage: `1. SCIENCE CLUB — Meeting on Wednesday at 3:30 in Room 6. Please bring a torch.
-
-2. To: Noah — The rain has stopped. We can go camping after school! Mum
-
-3. CINEMA — Space film on Saturday at 10 am. Tickets £3 for children.
-
-4. Hi Priya, I finished your rocket model and put it on my desk. I will bring it to school tomorrow. Leo
-
-5. LIBRARY — The planet books are on the top shelf. Ask a teacher if you need help.
-
-6. STAR PARTY — Friday, 7 pm, in the school garden. If it rains, we will meet in the hall.`,
-    questions: [
-      { id: 1, text: 'Notice 1 — What should you bring?', options: ['A torch.', 'A telescope.', 'A camera.'], answer: 'A', explanation: 'The science club asks everyone to bring a torch.' },
-      { id: 2, text: 'Message 2 — What has changed?', options: ['The rain has stopped.', 'School is closed.', 'The tent is broken.'], answer: 'A', explanation: 'Mum says the rain has stopped, so they can go camping.' },
-      { id: 3, text: 'Notice 3 — How much is a child’s ticket?', options: ['£1.', '£3.', '£10.'], answer: 'B', explanation: 'The cinema says children’s tickets are £3.' },
-      { id: 4, text: 'Message 4 — Where is the rocket now?', options: ['At school.', 'On Leo’s desk.', 'In Priya’s bag.'], answer: 'B', explanation: 'Leo put the rocket model on his desk.' },
-      { id: 5, text: 'Notice 5 — Where are the planet books?', options: ['On the top shelf.', 'Near the door.', 'In Room 6.'], answer: 'A', explanation: 'The notice says the planet books are on the top shelf.' },
-      { id: 6, text: 'Notice 6 — Where will they meet if it rains?', options: ['In the garden.', 'In the hall.', 'At the cinema.'], answer: 'B', explanation: 'If it rains, the star party will be in the hall.' }
-    ]
+    type: 'gap-open',
+    wordBank: ['camera', 'captain', 'cave', 'desert', 'flashlight', 'island', 'jacket', 'key', 'lunchbox', 'mountain', 'ocean', 'pocket', 'robot', 'ticket', 'whale'],
+    segments: [
+      { text: '1. You use this to take photos: ' }, { gap: 1 },
+      { text: '\n\n2. This very big animal lives in the sea: ' }, { gap: 2 },
+      { text: '\n\n3. You need this to open a locked door: ' }, { gap: 3 },
+      { text: '\n\n4. This is land with water all around it: ' }, { gap: 4 },
+      { text: '\n\n5. This is a place under the ground where you can hide: ' }, { gap: 5 },
+      { text: '\n\n6. You carry your food in this to school: ' }, { gap: 6 },
+      { text: '\n\n7. This machine can move and work by itself: ' }, { gap: 7 },
+      { text: '\n\n8. You use this to see in the dark: ' }, { gap: 8 },
+      { text: '\n\n9. This is a very high piece of land: ' }, { gap: 9 },
+      { text: '\n\n10. This is part of a coat where you put your hands: ' }, { gap: 10 }
+    ],
+    gaps: {
+      1: { answer: 'camera', alternatives: [], explanation: 'You use a camera to take photographs.' },
+      2: { answer: 'whale', alternatives: [], explanation: 'A whale is a very large sea animal.' },
+      3: { answer: 'key', alternatives: [], explanation: 'A key opens a locked door.' },
+      4: { answer: 'island', alternatives: [], explanation: 'An island is land with water all around it.' },
+      5: { answer: 'cave', alternatives: [], explanation: 'A cave is a hole or space under the ground.' },
+      6: { answer: 'lunchbox', alternatives: [], explanation: 'You carry food to school in a lunchbox.' },
+      7: { answer: 'robot', alternatives: [], explanation: 'A robot is a machine that can work by itself.' },
+      8: { answer: 'flashlight', alternatives: ['torch'], explanation: 'A flashlight gives you light in the dark.' },
+      9: { answer: 'mountain', alternatives: [], explanation: 'A mountain is a very high piece of land.' },
+      10: { answer: 'pocket', alternatives: [], explanation: 'A pocket is part of a coat where you put your hands.' }
+    }
   },
   {
     id: 'part2',
     number: 2,
-    title: 'Who is who?',
+    title: 'Complete the conversation',
     skill: 'Reading',
-    description: 'Match six sentences with three children who are interested in space.',
-    instructions: 'Read about Noah, Priya and Emil. For questions 1–6, choose the child, A, B or C, who matches each sentence.',
-    recommendedMinutes: 7,
-    type: 'matching',
-    texts: [
-      { label: 'A', title: 'Noah', body: 'I have a telescope in my room and I look at the stars every night. I know the names of lots of planets. When I grow up, I want to be an astronaut and travel into space.' },
-      { label: 'B', title: 'Priya', body: 'I build model rockets with my brother. I also read books about Mars and keep a space diary. Every evening I write down something new that I have learned.' },
-      { label: 'C', title: 'Emil', body: 'Last summer I went to a space camp. I loved it! I draw planets in my notebook and my favourite poster shows the Moon. I am saving money to go again.' }
+    description: 'Choose the correct missing lines to complete a conversation about a party.',
+    instructions: 'Complete the conversation. For each gap, choose the correct line, A–H. There are three lines you do not need.',
+    recommendedMinutes: 5,
+    type: 'gapped-text',
+    sentences: [
+      { label: 'A', text: 'At six o’clock.' },
+      { label: 'B', text: 'Yes, I bought it yesterday.' },
+      { label: 'C', text: 'To the park.' },
+      { label: 'D', text: 'No, only my three friends.' },
+      { label: 'E', text: 'I would like a chocolate cake.' },
+      { label: 'F', text: 'We can play football there.' },
+      { label: 'G', text: 'It finishes at half past three.' },
+      { label: 'H', text: 'It is on Saturday.' }
     ],
-    questions: [
-      { id: 1, text: 'Who uses a telescope?', answer: 'A', explanation: 'Noah has a telescope and looks at the stars every night.' },
-      { id: 2, text: 'Who builds rockets?', answer: 'B', explanation: 'Priya builds model rockets with her brother.' },
-      { id: 3, text: 'Who draws planets?', answer: 'C', explanation: 'Emil draws planets in his notebook.' },
-      { id: 4, text: 'Who wants to travel into space?', answer: 'A', explanation: 'Noah wants to be an astronaut and travel into space.' },
-      { id: 5, text: 'Who writes about space every day?', answer: 'B', explanation: 'Priya keeps a space diary and writes every evening.' },
-      { id: 6, text: 'Who has been to a space camp?', answer: 'C', explanation: 'Emil went to a space camp last summer.' }
-    ]
+    segments: [
+      { text: 'Mum: When is your party?\n\nTheo: ' }, { gap: 1 },
+      { text: '\n\nMum: What would you like to eat?\n\nTheo: ' }, { gap: 2 },
+      { text: '\n\nMum: Where will you go?\n\nTheo: ' }, { gap: 3 },
+      { text: '\n\nMum: What time will it start?\n\nTheo: ' }, { gap: 4 },
+      { text: '\n\nMum: Have you got a present for your friend?\n\nTheo: ' }, { gap: 5 }
+    ],
+    gaps: {
+      1: { answer: 'H', explanation: '“When is your party?” asks for a day: “It is on Saturday”.' },
+      2: { answer: 'E', explanation: 'The question asks what he would like to eat: “a chocolate cake”.' },
+      3: { answer: 'C', explanation: '“Where will you go?” is answered with a place: “To the park”.' },
+      4: { answer: 'A', explanation: '“What time” needs a time: “At six o’clock”.' },
+      5: { answer: 'B', explanation: '“Have you got…?” is answered by “Yes, I bought it yesterday”.' }
+    }
   },
   {
     id: 'part3',
     number: 3,
-    title: 'A story: a wish on a star',
+    title: 'Choose words from the box',
     skill: 'Reading',
-    description: 'Read a short story and answer five questions about it.',
-    instructions: 'Read the story and choose the best answer, A, B or C, for each question.',
-    recommendedMinutes: 8,
-    type: 'reading-mc',
-    passage: `Every summer, Sara stayed with her grandmother in a small village far from the city. One night, they took two chairs into the garden. The sky was dark and full of stars.
-
-Grandmother pointed at a bright star above the roof. “Make a wish,” she said. Sara closed her eyes and wished for her friend Tom, who was ill, to feel better. Suddenly, a shooting star crossed the sky. Sara was sure it was magic.
-
-The next morning, Tom’s mother called. Tom was much better and could play outside again. Sara never forgot that night. She still tells her friends that a kind wish can travel a very long way.`,
-    questions: [
-      { id: 1, text: 'Where did Sara stay in summer?', options: ['In a village.', 'In a city.', 'At school.'], answer: 'A', explanation: 'She stayed with her grandmother in a small village.' },
-      { id: 2, text: 'What did Grandmother ask Sara to do?', options: ['Go to bed.', 'Make a wish.', 'Count the stars.'], answer: 'B', explanation: 'Grandmother pointed at a star and said, “Make a wish”.' },
-      { id: 3, text: 'What did Sara wish for?', options: ['A new bike.', 'Tom to get better.', 'More stars.'], answer: 'B', explanation: 'She wished for her friend Tom, who was ill, to feel better.' },
-      { id: 4, text: 'What happened the next morning?', options: ['Tom’s mother called.', 'It began to rain.', 'Sara lost the star.'], answer: 'A', explanation: 'Tom’s mother called to say that Tom was much better.' },
-      { id: 5, text: 'What did Sara think about the shooting star?', options: ['It was a plane.', 'It was magic.', 'It was a lamp.'], answer: 'B', explanation: 'The story says Sara was sure it was magic.' }
-    ]
+    description: 'Read a short text and copy the correct words from the box into six gaps.',
+    instructions: 'Read the text. Choose the correct word from the box for each gap and write it on the line.',
+    recommendedMinutes: 6,
+    type: 'gap-open',
+    wordBank: ['bright', 'clouds', 'moon', 'sky', 'stars', 'telescope', 'warm'],
+    segmentsTitle: 'Text',
+    segments: [
+      { text: 'Last night we sat outside and looked at the ' }, { gap: 1 },
+      { text: '. The ' }, { gap: 2 },
+      { text: ' was very big and ' }, { gap: 3 },
+      { text: '. We could see hundreds of ' }, { gap: 4 },
+      { text: '. Dad took out his ' }, { gap: 5 },
+      { text: ' and showed us a planet. It was not cold; the air was ' }, { gap: 6 },
+      { text: '.' }
+    ],
+    gaps: {
+      1: { answer: 'sky', alternatives: [], explanation: 'You look at the sky to see the stars.' },
+      2: { answer: 'moon', alternatives: [], explanation: 'The moon was big in the night sky.' },
+      3: { answer: 'bright', alternatives: [], explanation: '“Bright” is an adjective describing the moon.' },
+      4: { answer: 'stars', alternatives: [], explanation: '“Hundreds of” is followed by a plural noun.' },
+      5: { answer: 'telescope', alternatives: [], explanation: 'You look through a telescope at planets.' },
+      6: { answer: 'warm', alternatives: [], explanation: 'The air was warm, so it was not cold.' }
+    }
   },
   {
     id: 'part4',
     number: 4,
-    title: 'Choose the right word',
+    title: 'Choose the correct word',
     skill: 'Reading',
-    description: 'Choose the best word for six gaps in a text about a museum trip.',
-    instructions: 'For questions 1–6, read the text and choose the best word, A, B or C, for each gap.',
-    recommendedMinutes: 6,
+    description: 'Read a story with ten gaps and choose the best word, A, B or C, for each one.',
+    instructions: 'Read the story. For each question, choose the correct word, A, B or C.',
+    recommendedMinutes: 8,
     type: 'gap-mc',
     segments: [
-      { text: 'Last Friday our class ' },
-      { gap: 1 },
-      { text: ' to a science museum. We ' },
-      { gap: 2 },
-      { text: ' a real rocket and saw photos of Mars. Our guide, Ms Reed, ' },
-      { gap: 3 },
-      { text: ' us how astronauts live in space. I asked a question ' },
-      { gap: 4 },
-      { text: ' the moon, and she answered it. We ' },
-      { gap: 5 },
-      { text: ' lunch in the museum café. On the bus home, everyone ' },
-      { gap: 6 },
-      { text: ' excited.' }
+      { text: 'Yesterday, Lisa ' }, { gap: 1 },
+      { text: ' a new robot in a toy shop. It ' }, { gap: 2 },
+      { text: ' speak and dance. Lisa ' }, { gap: 3 },
+      { text: ' it very much, but she ' }, { gap: 4 },
+      { text: ' only five pounds. Her mum said, “You can ' }, { gap: 5 },
+      { text: ' for it. If you help me every day, I will ' }, { gap: 6 },
+      { text: ' you some money.” Lisa ' }, { gap: 7 },
+      { text: ' for two weeks. At last, she ' }, { gap: 8 },
+      { text: ' the robot home. She was so ' }, { gap: 9 },
+      { text: ' that she danced with it in the garden. Now the robot ' }, { gap: 10 },
+      { text: ' her clean her room.' }
     ],
     gaps: {
-      1: { options: ['go', 'went', 'going'], answer: 'B', explanation: '“Last Friday” is past time, so we need “went”.' },
-      2: { options: ['see', 'saw', 'seen'], answer: 'B', explanation: '“Saw” is the past of “see”.' },
-      3: { options: ['tell', 'told', 'telling'], answer: 'B', explanation: 'The story is in the past: “she told us”.' },
-      4: { options: ['about', 'with', 'for'], answer: 'A', explanation: 'You ask a question “about” something.' },
-      5: { options: ['have', 'had', 'having'], answer: 'B', explanation: '“Had lunch” is the past of “have lunch”.' },
-      6: { options: ['was', 'were', 'are'], answer: 'B', explanation: '“Everyone” takes “were” in this past sentence.' }
+      1: { options: ['see', 'saw', 'sees'], answer: 'B', explanation: '“Yesterday” needs the past form “saw”.' },
+      2: { options: ['can', 'could', 'can’t'], answer: 'B', explanation: 'The past of “can” is “could”.' },
+      3: { options: ['like', 'liked', 'likes'], answer: 'B', explanation: 'The story is in the past: “she liked it”.' },
+      4: { options: ['has', 'had', 'have'], answer: 'B', explanation: '“Had” is the past of “have”.' },
+      5: { options: ['save', 'saved', 'saving'], answer: 'A', explanation: 'After “can” we use the infinitive: “can save”.' },
+      6: { options: ['give', 'gave', 'given'], answer: 'A', explanation: 'After “will” we use the infinitive: “will give”.' },
+      7: { options: ['work', 'worked', 'works'], answer: 'B', explanation: '“For two weeks” in a past story needs “worked”.' },
+      8: { options: ['took', 'takes', 'taking'], answer: 'A', explanation: '“Took” is the past of “take”.' },
+      9: { options: ['excited', 'exciting', 'excite'], answer: 'A', explanation: 'Lisa felt excited, so we use the adjective “excited”.' },
+      10: { options: ['help', 'helps', 'helped'], answer: 'B', explanation: '“Now” needs the present simple, and “the robot” is singular: “helps”.' }
     }
   },
   {
     id: 'part5',
     number: 5,
-    title: 'Complete the postcard',
+    title: 'Complete the sentences',
     skill: 'Reading',
-    description: 'Write one word in each of six gaps in a postcard from camp.',
-    instructions: 'For questions 1–6, read the postcard and write one word in each gap.',
-    recommendedMinutes: 6,
+    description: 'Read a story and complete seven sentences with one, two or three words.',
+    instructions: 'Look at the story and read the sentences. Write one, two or three words in each gap.',
+    recommendedMinutes: 8,
     type: 'gap-open',
+    segmentsTitle: 'Sentences',
+    passage: `The night camp
+
+Every year, our family goes camping in the forest. We sleep in a yellow tent. Last year, I forgot my torch, so I could not read at night. My sister had a small lamp, but it was not very bright.
+
+On Saturday evening, we heard a strange noise outside the tent. We were a little afraid. My dad went out and found a small fox. It was looking for food. We took a photo of it and then went back to sleep.`,
     segments: [
-      { text: 'Dear Gran,\n\nI am having a great ' },
-      { gap: 1 },
-      { text: ' at space camp! Yesterday I ' },
-      { gap: 2 },
-      { text: ' a model rocket and it flew really high. Today we are learning ' },
-      { gap: 3 },
-      { text: ' to use a telescope. My new friend Amina has ' },
-      { gap: 4 },
-      { text: ' same hobby as me. The food is ' },
-      { gap: 5 },
-      { text: ', but I miss your soup! I will be home ' },
-      { gap: 6 },
-      { text: ' Sunday.\n\nLove,\nNoah' }
+      { text: '1. The family goes camping in the ' }, { gap: 1 }, { text: ' every year.' },
+      { text: '\n\n2. They sleep in a ' }, { gap: 2 }, { text: ' tent.' },
+      { text: '\n\n3. The writer forgot their ' }, { gap: 3 }, { text: ' last year.' },
+      { text: '\n\n4. The sister’s lamp was not very ' }, { gap: 4 }, { text: '.' },
+      { text: '\n\n5. They heard a strange noise on ' }, { gap: 5 }, { text: ' evening.' },
+      { text: '\n\n6. Dad found a small ' }, { gap: 6 }, { text: ' outside the tent.' },
+      { text: '\n\n7. The fox was looking for ' }, { gap: 7 }, { text: '.' }
     ],
     gaps: {
-      1: { answer: 'time', alternatives: [], explanation: 'The phrase is “have a great time”.' },
-      2: { answer: 'made', alternatives: ['built'], explanation: '“Made a model rocket” means built one; both words fit.' },
-      3: { answer: 'how', alternatives: [], explanation: '“Learning how to use” tells you what you are learning.' },
-      4: { answer: 'the', alternatives: [], explanation: 'We say “the same hobby as me”.' },
-      5: { answer: 'nice', alternatives: ['good', 'okay'], explanation: 'An adjective such as “nice” describes the food.' },
-      6: { answer: 'on', alternatives: [], explanation: 'We use “on” with a day: “on Sunday”.' }
+      1: { answer: 'forest', alternatives: [], explanation: 'The family goes camping in the forest.' },
+      2: { answer: 'yellow', alternatives: [], explanation: 'The tent is yellow.' },
+      3: { answer: 'torch', alternatives: ['flashlight'], explanation: 'The writer forgot the torch, so they could not read.' },
+      4: { answer: 'bright', alternatives: [], explanation: 'The sister’s lamp was not very bright.' },
+      5: { answer: 'Saturday', alternatives: [], explanation: 'They heard the noise on Saturday evening.' },
+      6: { answer: 'fox', alternatives: [], explanation: 'Dad found a small fox outside the tent.' },
+      7: { answer: 'food', alternatives: [], explanation: 'The fox was looking for food.' }
+    }
+  },
+  {
+    id: 'part6',
+    number: 6,
+    title: 'Complete the diary',
+    skill: 'Reading',
+    description: 'Write one missing word in each of five gaps in a diary entry.',
+    instructions: 'Read the diary and think of the missing word. Write one word in each gap.',
+    recommendedMinutes: 5,
+    type: 'gap-open',
+    segmentsTitle: 'Diary',
+    segments: [
+      { text: 'Dear Diary,\n\nToday our class ' }, { gap: 1 },
+      { text: ' to a space exhibition. We ' }, { gap: 2 },
+      { text: ' a real rocket and watched a film about the moon. I ' }, { gap: 3 },
+      { text: ' a question about Mars. The guide said, “Perhaps one day you will ' }, { gap: 4 },
+      { text: ' there.” I cannot ' }, { gap: 5 },
+      { text: '!\n\nLove,\nTheo' }
+    ],
+    gaps: {
+      1: { answer: 'went', alternatives: [], explanation: '“Went to a space exhibition” is the past of “go”.' },
+      2: { answer: 'saw', alternatives: [], explanation: '“Saw” is the past of “see”.' },
+      3: { answer: 'asked', alternatives: [], explanation: 'You “ask a question”.' },
+      4: { answer: 'travel', alternatives: ['go', 'fly'], explanation: 'After “will” we use the infinitive: “will travel there”.' },
+      5: { answer: 'wait', alternatives: [], explanation: '“I cannot wait” means the writer is very excited.' }
     }
   }
 ];
@@ -147,141 +201,195 @@ FLYERS_TESTS.test3 = [
   {
     id: 'part1',
     number: 1,
-    title: 'Short messages',
+    title: 'Words and meanings',
     skill: 'Reading',
-    description: 'Six short notices and messages with easy multiple-choice questions.',
-    instructions: 'Read each text and choose the best answer, A, B or C.',
+    description: 'Choose the right word from a box of fifteen to match ten definitions.',
+    instructions: 'Look and read. Choose the correct words and write them on the lines. There are fifteen words but only ten sentences.',
+    segmentsTitle: 'Definitions',
     recommendedMinutes: 6,
-    type: 'reading-mc',
-    passage: `1. BEACH — Swimming is only allowed between 9 am and 6 pm. Lifeguards finish at 6 pm.
-
-2. ICE CREAM SHOP — Today only: two scoops for the price of one! The offer ends at 5 pm.
-
-3. Hi Dad, we found my sunglasses in the car. We are at the beach now. See you at 4! Mum
-
-4. SURF CLUB — Lessons for children start at 10 am on Saturdays. Bring your own towel.
-
-5. LOST AND FOUND — A blue bag with a toy dolphin was found near the café. Ask at the office.
-
-6. To: Grace — The picnic is on Sunday, not Saturday. Bring a sandwich and a hat. Anna`,
-    questions: [
-      { id: 1, text: 'Notice 1 — When can you swim?', options: ['Before 9 am.', 'Between 9 am and 6 pm.', 'After 6 pm.'], answer: 'B', explanation: 'Swimming is allowed between 9 am and 6 pm.' },
-      { id: 2, text: 'Notice 2 — What is the offer?', options: ['Two scoops for one price.', 'Free cones.', 'Half-price drinks.'], answer: 'A', explanation: 'You can get two scoops for the price of one.' },
-      { id: 3, text: 'Message 3 — Where were the sunglasses?', options: ['In the car.', 'On the beach.', 'In the shop.'], answer: 'A', explanation: 'Mum says they found the sunglasses in the car.' },
-      { id: 4, text: 'Notice 4 — What must children bring?', options: ['A surfboard.', 'A towel.', 'Lunch.'], answer: 'B', explanation: 'The surf club says to bring your own towel.' },
-      { id: 5, text: 'Notice 5 — Where was the bag found?', options: ['Near the café.', 'In the sea.', 'At the bus stop.'], answer: 'A', explanation: 'The blue bag was found near the café.' },
-      { id: 6, text: 'Message 6 — What has changed?', options: ['The food.', 'The day.', 'The place.'], answer: 'B', explanation: 'The picnic is on Sunday instead of Saturday.' }
-    ]
+    type: 'gap-open',
+    wordBank: ['beach', 'boat', 'crab', 'goggles', 'lifeguard', 'lighthouse', 'map', 'postcard', 'sandcastle', 'seafood', 'shell', 'surfboard', 'towel', 'wave', 'whale'],
+    segments: [
+      { text: '1. You wear these to see clearly under the water: ' }, { gap: 1 },
+      { text: '\n\n2. This person helps swimmers in the sea: ' }, { gap: 2 },
+      { text: '\n\n3. You build this with sand at the beach: ' }, { gap: 3 },
+      { text: '\n\n4. This small animal has a hard shell and walks on the sand: ' }, { gap: 4 },
+      { text: '\n\n5. You dry yourself with this after swimming: ' }, { gap: 5 },
+      { text: '\n\n6. You ride on this when you surf: ' }, { gap: 6 },
+      { text: '\n\n7. This tall building has a light to help ships: ' }, { gap: 7 },
+      { text: '\n\n8. You send this to a friend when you are on holiday: ' }, { gap: 8 },
+      { text: '\n\n9. This piece of paper shows you where to go: ' }, { gap: 9 },
+      { text: '\n\n10. This is the water that moves towards the beach: ' }, { gap: 10 }
+    ],
+    gaps: {
+      1: { answer: 'goggles', alternatives: [], explanation: 'Goggles protect your eyes when you swim under water.' },
+      2: { answer: 'lifeguard', alternatives: [], explanation: 'A lifeguard looks after swimmers.' },
+      3: { answer: 'sandcastle', alternatives: [], explanation: 'You build a sandcastle from sand.' },
+      4: { answer: 'crab', alternatives: [], explanation: 'A crab has a hard shell and walks on the sand.' },
+      5: { answer: 'towel', alternatives: [], explanation: 'You dry yourself with a towel.' },
+      6: { answer: 'surfboard', alternatives: [], explanation: 'You ride a surfboard on the water.' },
+      7: { answer: 'lighthouse', alternatives: [], explanation: 'A lighthouse has a light that guides ships.' },
+      8: { answer: 'postcard', alternatives: [], explanation: 'You send a postcard when you are on holiday.' },
+      9: { answer: 'map', alternatives: [], explanation: 'A map shows you where to go.' },
+      10: { answer: 'wave', alternatives: [], explanation: 'A wave moves towards the beach.' }
+    }
   },
   {
     id: 'part2',
     number: 2,
-    title: 'Who is who?',
+    title: 'Complete the conversation',
     skill: 'Reading',
-    description: 'Match six sentences with three children at the seaside.',
-    instructions: 'Read about Luca, Grace and Daniel. For questions 1–6, choose the child, A, B or C, who matches each sentence.',
-    recommendedMinutes: 7,
-    type: 'matching',
-    texts: [
-      { label: 'A', title: 'Luca', body: 'I love the sea. I collect shells on the beach and build big sandcastles with my little sister. In the evening I help my dad clean the fishing boats.' },
-      { label: 'B', title: 'Grace', body: 'I swim in the sea every morning before breakfast. I am learning to be a lifeguard, so I take a swimming class on Fridays. My favourite colour is red, like my towel.' },
-      { label: 'C', title: 'Daniel', body: 'I do not like hot sun, so I always sit under an umbrella. I take photographs of the birds that fly over the water. I keep the best photos in a book.' }
+    description: 'Choose the correct missing lines to complete a conversation about a beach day.',
+    instructions: 'Complete the conversation. For each gap, choose the correct line, A–H. There are three lines you do not need.',
+    recommendedMinutes: 5,
+    type: 'gapped-text',
+    sentences: [
+      { label: 'A', text: 'Yes, I put it in my bag.' },
+      { label: 'B', text: 'At ten o’clock.' },
+      { label: 'C', text: 'To the beach.' },
+      { label: 'D', text: 'No, the sea is quite calm today.' },
+      { label: 'E', text: 'I would like to swim.' },
+      { label: 'F', text: 'We can have lunch at the café.' },
+      { label: 'G', text: 'Bring your towel, please.' },
+      { label: 'H', text: 'My friend is meeting us there.' }
     ],
-    questions: [
-      { id: 1, text: 'Who collects shells?', answer: 'A', explanation: 'Luca collects shells on the beach.' },
-      { id: 2, text: 'Who wants to be a lifeguard?', answer: 'B', explanation: 'Grace is learning to be a lifeguard.' },
-      { id: 3, text: 'Who takes photos of birds?', answer: 'C', explanation: 'Daniel photographs the birds over the water.' },
-      { id: 4, text: 'Who builds sandcastles?', answer: 'A', explanation: 'Luca builds sandcastles with his sister.' },
-      { id: 5, text: 'Who sits under an umbrella?', answer: 'C', explanation: 'Daniel does not like hot sun and always sits under an umbrella.' },
-      { id: 6, text: 'Who swims every morning?', answer: 'B', explanation: 'Grace swims before breakfast every morning.' }
-    ]
+    segments: [
+      { text: 'Dad: Where are we going?\n\nNina: ' }, { gap: 1 },
+      { text: '\n\nDad: What would you like to do first?\n\nNina: ' }, { gap: 2 },
+      { text: '\n\nDad: Is it dangerous to swim here?\n\nNina: ' }, { gap: 3 },
+      { text: '\n\nDad: Have you got your sun hat?\n\nNina: ' }, { gap: 4 },
+      { text: '\n\nDad: What time shall we meet?\n\nNina: ' }, { gap: 5 }
+    ],
+    gaps: {
+      1: { answer: 'C', explanation: '“Where are we going?” is answered with “To the beach”.' },
+      2: { answer: 'E', explanation: 'She answers with what she would like to do: swim.' },
+      3: { answer: 'D', explanation: 'The question asks if it is dangerous, so she says the sea is calm.' },
+      4: { answer: 'A', explanation: '“Have you got…?” takes “Yes, I put it in my bag”.' },
+      5: { answer: 'B', explanation: '“What time” needs a time: “At ten o’clock”.' }
+    }
   },
   {
     id: 'part3',
     number: 3,
-    title: 'A story: the treasure map',
+    title: 'Choose words from the box',
     skill: 'Reading',
-    description: 'Read a short story and answer five questions about it.',
-    instructions: 'Read the story and choose the best answer, A, B or C, for each question.',
-    recommendedMinutes: 8,
-    type: 'reading-mc',
-    passage: `Last summer, Mia and her brother Jack were walking on the beach. They found an old glass bottle in the sand. Inside there was a piece of paper with a map.
-
-“It’s a treasure map!” Jack shouted. The map showed a big rock, three palm trees and a big X. They walked for twenty minutes and found the rock. Behind it there was a small wooden box.
-
-They opened the box carefully. Inside were some old coins and a note. It said: “For the person who never gives up.” Mia laughed. The treasure was not the money — it was the adventure.`,
-    questions: [
-      { id: 1, text: 'Where did they find the bottle?', options: ['In the sand.', 'In the sea.', 'In a shop.'], answer: 'A', explanation: 'They found the glass bottle in the sand.' },
-      { id: 2, text: 'What was inside the bottle?', options: ['A coin.', 'A map.', 'A shell.'], answer: 'B', explanation: 'Inside the bottle was a piece of paper with a map.' },
-      { id: 3, text: 'How long did they walk to find the rock?', options: ['Five minutes.', 'Ten minutes.', 'Twenty minutes.'], answer: 'C', explanation: 'The story says they walked for twenty minutes.' },
-      { id: 4, text: 'What was in the wooden box?', options: ['Old coins and a note.', 'A phone.', 'A towel.'], answer: 'A', explanation: 'The box held old coins and a note.' },
-      { id: 5, text: 'What did Mia think was the real treasure?', options: ['The money.', 'The adventure.', 'The bottle.'], answer: 'B', explanation: 'In the last sentence, Mia decides the treasure was the adventure.' }
-    ]
+    description: 'Read a short text and copy the correct words from the box into six gaps.',
+    instructions: 'Read the text. Choose the correct word from the box for each gap and write it on the line.',
+    recommendedMinutes: 6,
+    type: 'gap-open',
+    wordBank: ['bags', 'beach', 'birds', 'clean', 'picked', 'rubbish', 'shells'],
+    segmentsTitle: 'Text',
+    segments: [
+      { text: 'On Saturday, our club went to the ' }, { gap: 1 },
+      { text: '. We walked along the sand and ' }, { gap: 2 },
+      { text: ' up all the ' }, { gap: 3 },
+      { text: '. My sister put the bottles in black ' }, { gap: 4 },
+      { text: '. We also counted the ' }, { gap: 5 },
+      { text: ' near the rocks. At the end, the beach was ' }, { gap: 6 },
+      { text: ' again.' }
+    ],
+    gaps: {
+      1: { answer: 'beach', alternatives: [], explanation: 'The club went to the beach.' },
+      2: { answer: 'picked', alternatives: [], explanation: '“Picked up” is the past of “pick up”.' },
+      3: { answer: 'rubbish', alternatives: [], explanation: 'They collected the rubbish on the sand.' },
+      4: { answer: 'bags', alternatives: [], explanation: 'The plural “bags” matches “the bottles”.' },
+      5: { answer: 'birds', alternatives: [], explanation: 'They counted birds near the rocks.' },
+      6: { answer: 'clean', alternatives: [], explanation: 'After “was” we need the adjective “clean”.' }
+    }
   },
   {
     id: 'part4',
     number: 4,
-    title: 'Choose the right word',
+    title: 'Choose the correct word',
     skill: 'Reading',
-    description: 'Choose the best word for six gaps in a text about cleaning a beach.',
-    instructions: 'For questions 1–6, read the text and choose the best word, A, B or C, for each gap.',
-    recommendedMinutes: 6,
+    description: 'Read a story with ten gaps and choose the best word, A, B or C, for each one.',
+    instructions: 'Read the story. For each question, choose the correct word, A, B or C.',
+    recommendedMinutes: 8,
     type: 'gap-mc',
     segments: [
-      { text: 'On Sunday, our club ' },
-      { gap: 1 },
-      { text: ' a beach clean-up. We ' },
-      { gap: 2 },
-      { text: ' all the rubbish into big bags. My sister found a bottle and I ' },
-      { gap: 3 },
-      { text: ' six cans. The sun was ' },
-      { gap: 4 },
-      { text: ', so we drank a lot of water. After two hours, the beach ' },
-      { gap: 5 },
-      { text: ' clean and everyone was tired but happy. Next month we ' },
-      { gap: 6 },
-      { text: ' do it again.' }
+      { text: 'Last summer, Ben and his sister ' }, { gap: 1 },
+      { text: ' on the beach. They ' }, { gap: 2 },
+      { text: ' a bottle with a note inside. The note was a ' }, { gap: 3 },
+      { text: ' with a big X. “Let’s follow it!” Ben ' }, { gap: 4 },
+      { text: '. They walked ' }, { gap: 5 },
+      { text: ' the rocks and came to a small cave. Inside there was a wooden ' }, { gap: 6 },
+      { text: '. They opened it and ' }, { gap: 7 },
+      { text: ' some old coins. A man was ' }, { gap: 8 },
+      { text: ' near the cave. “Those coins are mine,” he said, but then he ' }, { gap: 9 },
+      { text: ' and gave them one coin each. It was the best ' }, { gap: 10 },
+      { text: ' of their holiday.' }
     ],
     gaps: {
-      1: { options: ['had', 'has', 'have'], answer: 'A', explanation: '“On Sunday” is past time: “we had a beach clean-up”.' },
-      2: { options: ['put', 'puts', 'putting'], answer: 'A', explanation: 'The past of “put” is also “put”.' },
-      3: { options: ['find', 'finds', 'found'], answer: 'C', explanation: '“Found” is the past of “find”.' },
-      4: { options: ['hot', 'hotly', 'hotter'], answer: 'A', explanation: 'After “was” we need the adjective “hot”.' },
-      5: { options: ['is', 'was', 'will be'], answer: 'B', explanation: 'The whole story is in the past: “the beach was clean”.' },
-      6: { options: ['will', 'are', 'did'], answer: 'A', explanation: '“Next month” is future, so we use “will do”.' }
+      1: { options: ['walk', 'were walking', 'walks'], answer: 'B', explanation: 'The past continuous describes what they were doing.' },
+      2: { options: ['find', 'found', 'finds'], answer: 'B', explanation: '“Found” is the past of “find”.' },
+      3: { options: ['map', 'book', 'letter'], answer: 'A', explanation: 'A note with a big X is a map.' },
+      4: { options: ['said', 'say', 'says'], answer: 'A', explanation: '“Said” is the past of “say”.' },
+      5: { options: ['over', 'in', 'by'], answer: 'A', explanation: 'They walked over the rocks to reach the cave.' },
+      6: { options: ['box', 'bag', 'door'], answer: 'A', explanation: 'They found a wooden box in the cave.' },
+      7: { options: ['see', 'saw', 'seen'], answer: 'B', explanation: '“Saw” is the past of “see”.' },
+      8: { options: ['stand', 'stood', 'standing'], answer: 'C', explanation: 'After “was” we use the ing-form: “was standing”.' },
+      9: { options: ['laugh', 'laughed', 'laughing'], answer: 'B', explanation: '“Laughed” is the past of “laugh”.' },
+      10: { options: ['day', 'time', 'story'], answer: 'A', explanation: 'The phrase is “the best day of their holiday”.' }
     }
   },
   {
     id: 'part5',
     number: 5,
-    title: 'Complete the email',
+    title: 'Complete the sentences',
     skill: 'Reading',
-    description: 'Write one word in each of six gaps in an email from the beach.',
-    instructions: 'For questions 1–6, read the email and write one word in each gap.',
-    recommendedMinutes: 6,
+    description: 'Read a story and complete seven sentences with one, two or three words.',
+    instructions: 'Look at the story and read the sentences. Write one, two or three words in each gap.',
+    recommendedMinutes: 8,
     type: 'gap-open',
+    segmentsTitle: 'Sentences',
+    passage: `At the seaside
+
+Every August, my family visits my grandparents at the seaside. We always stay in their small house near the beach. In the mornings, my grandfather takes us out in his boat.
+
+Last year, I saw a dolphin next to the boat. It jumped out of the water twice. My sister took a photo, but the photo was not very good. In the afternoons we built sandcastles and collected shells. In the evenings we ate fish and chips.`,
     segments: [
-      { text: 'Hi Grandma,\n\nWe are on holiday at the beach! Every morning I ' },
-      { gap: 1 },
-      { text: ' in the sea with Mum. The water is ' },
-      { gap: 2 },
-      { text: ' but not cold. Yesterday we ' },
-      { gap: 3 },
-      { text: ' a sandcastle with Dad. It was bigger than me! In the evening we ate fish and ' },
-      { gap: 4 },
-      { text: ' at a small café. Tomorrow we are going to ' },
-      { gap: 5 },
-      { text: ' shells and take them home. I hope the weather ' },
-      { gap: 6 },
-      { text: ' sunny.\n\nLove,\nRuby' }
+      { text: '1. The family visits their grandparents every ' }, { gap: 1 }, { text: '.' },
+      { text: '\n\n2. Their house is near the ' }, { gap: 2 }, { text: '.' },
+      { text: '\n\n3. Grandfather takes them out in his ' }, { gap: 3 }, { text: ' in the mornings.' },
+      { text: '\n\n4. The writer saw a ' }, { gap: 4 }, { text: ' next to the boat.' },
+      { text: '\n\n5. It jumped out of the water ' }, { gap: 5 }, { text: '.' },
+      { text: '\n\n6. They collected shells in the ' }, { gap: 6 }, { text: '.' },
+      { text: '\n\n7. They ate fish and chips in the ' }, { gap: 7 }, { text: '.' }
     ],
     gaps: {
-      1: { answer: 'swim', alternatives: [], explanation: '“Every morning” needs the present simple: “I swim”.' },
-      2: { answer: 'warm', alternatives: ['nice'], explanation: '“Warm but not cold” describes the water.' },
-      3: { answer: 'built', alternatives: ['made'], explanation: '“Yesterday” is past: “we built a sandcastle”.' },
-      4: { answer: 'chips', alternatives: [], explanation: 'The common phrase is “fish and chips”.' },
-      5: { answer: 'collect', alternatives: ['find'], explanation: 'After “going to” we use the infinitive: “collect shells”.' },
-      6: { answer: 'is', alternatives: ['stays'], explanation: '“I hope the weather is sunny” uses the present simple.' }
+      1: { answer: 'August', alternatives: [], explanation: 'The family visits in August every year.' },
+      2: { answer: 'beach', alternatives: ['sea'], explanation: 'The house is near the beach.' },
+      3: { answer: 'boat', alternatives: [], explanation: 'Grandfather takes them out in his boat.' },
+      4: { answer: 'dolphin', alternatives: [], explanation: 'The writer saw a dolphin next to the boat.' },
+      5: { answer: 'twice', alternatives: ['two times'], explanation: 'It jumped out of the water twice.' },
+      6: { answer: 'afternoons', alternatives: ['afternoon'], explanation: 'They built sandcastles and collected shells in the afternoons.' },
+      7: { answer: 'evenings', alternatives: ['evening'], explanation: 'They ate fish and chips in the evenings.' }
+    }
+  },
+  {
+    id: 'part6',
+    number: 6,
+    title: 'Complete the diary',
+    skill: 'Reading',
+    description: 'Write one missing word in each of five gaps in a diary entry.',
+    instructions: 'Read the diary and think of the missing word. Write one word in each gap.',
+    recommendedMinutes: 5,
+    type: 'gap-open',
+    segmentsTitle: 'Diary',
+    segments: [
+      { text: 'Dear Diary,\n\nWe ' }, { gap: 1 },
+      { text: ' at the seaside for one week. The weather ' }, { gap: 2 },
+      { text: ' sunny every day. I ' }, { gap: 3 },
+      { text: ' in the sea with my dad, but the water was cold. Yesterday we ' }, { gap: 4 },
+      { text: ' a sandcastle with my sister. It was huge! I hope we can come ' }, { gap: 5 },
+      { text: ' next year.\n\nLove,\nAnna' }
+    ],
+    gaps: {
+      1: { answer: 'stayed', alternatives: [], explanation: '“Stayed” is the past of “stay”.' },
+      2: { answer: 'was', alternatives: [], explanation: '“The weather was sunny” describes the past weather.' },
+      3: { answer: 'swam', alternatives: [], explanation: '“Swam” is the past of “swim”.' },
+      4: { answer: 'built', alternatives: ['made'], explanation: '“Built a sandcastle” means made one.' },
+      5: { answer: 'back', alternatives: ['again'], explanation: '“Come back next year” means return next year.' }
     }
   }
 ];
