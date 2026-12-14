@@ -21,9 +21,19 @@
           <p id="brand-sub">Reading &amp; Use of English · B2 First</p>
         </div>
       </div>
-      <button id="reset-progress" class="ghost-button" type="button">
-        <span class="reset-long">Reset progress</span><span class="reset-short">Reset</span>
-      </button>
+      <div class="header-actions">
+        <button id="sound-toggle" class="ghost-button sound-button" type="button" aria-label="Mute sounds" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4z"></path>
+            <path class="sound-waves" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"></path>
+            <path class="sound-slash" d="M4 4l16 16"></path>
+          </svg>
+          <span class="sound-label">Sound</span>
+        </button>
+        <button id="reset-progress" class="ghost-button" type="button">
+          <span class="reset-long">Reset progress</span><span class="reset-short">Reset</span>
+        </button>
+      </div>
     </div>
   </header>
 

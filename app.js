@@ -98,6 +98,88 @@ function formatTime(seconds) {
   return `${m}:${s}`;
 }
 
+/* ---------- Sound ---------- */
+
+const SOUND_KEY = 'exam-practice-sound-v1';
+
+function loadSoundSetting() {
+  try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch (error) { return true; }
+}
+
+let soundEnabled = loadSoundSetting();
+let audioContext = null;
+
+function audio() {
+  if (!soundEnabled) return null;
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return null;
+    if (!audioContext) audioContext = new Context();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    return audioContext;
+  } catch (error) {
+    return null;
+  }
+}
+
+/* A short, soft tone. Sounds are generated, so there are no audio files to load. */
+function tone(frequency, delay, duration, options = {}) {
+  const ctx = audio();
+  if (!ctx) return;
+  const start = ctx.currentTime + delay;
+  const oscillator = ctx.createOscillator();
+  const volume = ctx.createGain();
+  oscillator.type = options.type || 'sine';
+  oscillator.frequency.setValueAtTime(frequency, start);
+  if (options.endFrequency) {
+    oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, start + duration);
+  }
+  volume.gain.setValueAtTime(0.0001, start);
+  volume.gain.exponentialRampToValueAtTime(options.gain || 0.04, start + 0.012);
+  volume.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(volume);
+  volume.connect(ctx.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function playClick() {
+  tone(540, 0, 0.055, { type: 'triangle', endFrequency: 680, gain: 0.028 });
+}
+
+function playTick() {
+  tone(760, 0, 0.035, { type: 'sine', gain: 0.018 });
+}
+
+function playChime() {
+  [523, 659, 784].forEach((frequency, index) => {
+    tone(frequency, index * 0.085, 0.18, { type: 'sine', gain: 0.045 });
+  });
+}
+
+function playResultSound(result) {
+  if (!result || !result.details.length) return;
+  const details = result.details.slice(0, 12);
+  details.forEach((detail, index) => {
+    const delay = index * 0.065;
+    if (detail.correct) {
+      tone(523 + (index % 4) * 110, delay, 0.1, { type: 'sine', gain: 0.032 });
+    } else {
+      tone(210, delay, 0.11, { type: 'triangle', endFrequency: 165, gain: 0.04 });
+    }
+  });
+  if (result.correct === result.total) playChime();
+}
+
+function updateSoundButton() {
+  const button = document.getElementById('sound-toggle');
+  if (!button) return;
+  button.classList.toggle('muted', !soundEnabled);
+  button.setAttribute('aria-pressed', String(!soundEnabled));
+  button.setAttribute('aria-label', soundEnabled ? 'Mute sounds' : 'Turn sounds on');
+  button.title = soundEnabled ? 'Sound on — click to mute' : 'Sound off — click to enable';
+}
+
 function findPart(id) {
   return FCE_PARTS.find((part) => part.id === id);
 }
@@ -615,6 +697,7 @@ function submitExercise() {
   lastAnswers = collectAnswers();
   const result = grade(currentPart, lastAnswers);
   lastResult = { part: currentPart, answers: lastAnswers, result, elapsed: lastElapsed };
+  playResultSound(result);
 
   const progress = getProgress();
   const previous = progress[currentPart.id] || { best: 0, attempts: 0 };
@@ -633,9 +716,14 @@ function submitExercise() {
 /* ---------- Events ---------- */
 
 app.addEventListener('input', updateProgress);
-app.addEventListener('change', updateProgress);
+app.addEventListener('change', (event) => {
+  updateProgress();
+  if (event.target.matches('input[type="radio"], select')) playTick();
+});
 
 app.addEventListener('click', (event) => {
+  if (event.target.closest('button')) playClick();
+
   const levelButton = event.target.closest('[data-level]');
   if (levelButton) { setLevel(levelButton.dataset.level); return; }
 
@@ -654,11 +742,21 @@ app.addEventListener('click', (event) => {
   if (next) { startExercise(next.dataset.next); }
 });
 
+const soundToggle = document.getElementById('sound-toggle');
+soundToggle.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); } catch (error) { /* storage may be blocked */ }
+  updateSoundButton();
+  if (soundEnabled) playClick();
+});
+
 document.getElementById('reset-progress').addEventListener('click', () => {
+  playClick();
   if (window.confirm(`Delete all saved scores for ${currentLevel().label} Test ${Object.keys(activeTests()).indexOf(currentTestId) + 1} from this browser? Other versions and levels will not be affected.`)) {
     saveProgress({});
     renderHome();
   }
 });
 
+updateSoundButton();
 renderHome();
