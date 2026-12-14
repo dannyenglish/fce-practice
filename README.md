@@ -1,11 +1,12 @@
 # FCE Practice
 
-A free, static practice site for the **Cambridge B2 First (FCE) Reading and Use of English** paper.
+A free, static practice site for the **Cambridge B2 First (FCE)** and **B1 Preliminary (PET)** exams.
 
 ## Features
 
-- Five complete versions of the paper (295 questions in total), selectable on the home screen. Each has all eight parts: multiple-choice cloze, open cloze, word formation, multiple-choice vocabulary, two multiple-matching tasks, gapped text and multiple-choice comprehension.
-- Progress is tracked separately for each version.
+- An exam-level switch on the home screen: **FCE · B2 First** or **PET · B1 Preliminary**.
+- Five complete versions of each level (455 questions in total). FCE covers all eight parts of Reading & Use of English. PET covers all six parts of the Reading paper: notices/messages, multiple matching, longer-text multiple choice, gapped text, multiple-choice cloze and open cloze.
+- Progress is tracked separately for each level and each version.
 - Instant marking with a short explanation for every answer.
 - A quick review at the end of each exercise: every answer and explanation on the results page, plus an optional full walkthrough in context.
 - A Grammar focus section that highlights the language points behind the questions the student missed, so they can fix the underlying issue rather than just note the answer.
@@ -28,7 +29,9 @@ The site is designed for GitHub Pages. Push the contents of this directory to a 
 
 ## Editing the questions
 
-Version 1 lives in `data.js` as `FCE_PARTS_V1`. Versions 2–3 are in `tests-extra.js` and versions 4–5 in `tests-more.js`; each version is registered in the `TESTS` object and built with the `P(partNumber, content)` helper, which adds the shared metadata. Each part has:
+**FCE:** version 1 lives in `data.js` as `FCE_PARTS_V1`. Versions 2–3 are in `tests-extra.js` and versions 4–5 in `tests-more.js`; each version is registered in the `TESTS` object and built with the `P(partNumber, content)` helper, which adds the shared metadata.
+
+**PET:** version 1 lives in `pet-data.js` as `PET_PARTS_V1`. Versions 2–3 are in `pet-extra.js` and versions 4–5 in `pet-more.js`; versions are registered in `PET_TESTS` and built with `PP(partNumber, content)`. Level metadata and storage keys are defined in `app.js` under `LEVELS`. Each part has:
 
 - `id`, `number`, `title`, `skill`, `description`, `instructions`, `recommendedMinutes`
 - `type` — one of `gap-mc`, `gap-open`, `gap-word`, `gapped-text`, `matching`, `reading-mc`
@@ -36,9 +39,9 @@ Version 1 lives in `data.js` as `FCE_PARTS_V1`. Versions 2–3 are in `tests-ext
 
 Each gap or question carries an `answer` and an `explanation`. For `gap-open` and `gap-word`, `alternatives` lists other acceptable answers.
 
-`GRAMMAR_NOTES` in the same file holds the part-by-part grammar hints shown after an exercise. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged.
+`GRAMMAR_NOTES` holds the FCE grammar hints; `PET_GRAMMAR_NOTES` holds the B1-level PET hints. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged.
 
-Progress is stored under `fce-practice-progress-v1:<testId>` in `localStorage`, so each version keeps its own scores. The **Reset** button clears only the currently selected version.
+Progress is stored under `fce-practice-progress-v1:<testId>` for FCE and `pet-practice-progress-v1:<testId>` for PET, so each version and level keeps its own scores. The **Reset** button clears only the currently selected version.
 
 ## Note
 

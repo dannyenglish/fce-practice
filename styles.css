@@ -279,6 +279,23 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   box-shadow: 0 6px 18px rgba(141, 107, 255, 0.45);
 }
 
+/* Level selector sits above the test-version picker */
+.level-picker {
+  background: linear-gradient(135deg, rgba(141, 107, 255, 0.16), rgba(255, 98, 214, 0.1));
+  border-color: rgba(183, 163, 255, 0.4);
+}
+.level-button {
+  font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 20px;
+  min-height: 44px;
+}
+.level-button.active {
+  background: linear-gradient(135deg, #43e5ff, #8d6bff);
+  box-shadow: 0 6px 20px rgba(67, 229, 255, 0.4);
+}
+
 /* ---------- Stats ---------- */
 .stats {
   display: grid;
@@ -644,7 +661,15 @@ select.gap-control.wrong, input.gap-control.wrong { border-color: var(--bad); ba
 .text-card h4 { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--cyan); }
 .text-card p { margin: 0; font-size: 13.5px; color: #d7dbf5; }
 .match-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.match-row select { min-width: 80px; }
+.match-row select {
+  min-width: 80px;
+  background: rgba(8, 11, 40, 0.75);
+  border: 1px solid #4a538f;
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: var(--ink);
+}
+.match-row select:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
 .sentence-bank { display: grid; gap: 9px; }
 .sentence { display: flex; gap: 10px; font-size: 14px; }
 .sentence span:first-child { font-weight: 800; color: var(--brand-bright); min-width: 18px; }

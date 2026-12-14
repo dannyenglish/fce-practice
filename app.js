@@ -3,8 +3,36 @@
 const app = document.getElementById('app');
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
+/* Each level keeps its own test papers, grammar notes and progress key. */
+const LEVELS = {
+  fce: {
+    id: 'fce',
+    label: 'FCE · B2 First',
+    eyebrow: 'Cambridge B2 First · exam practice',
+    title: 'Reading &amp; <em>Use of English</em>',
+    intro: 'Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
+    tests: TESTS,
+    notes: () => GRAMMAR_NOTES,
+    storageKey: (testId) => `${FCE_STORAGE_KEY}:${testId}`
+  },
+  pet: {
+    id: 'pet',
+    label: 'PET · B1 Preliminary',
+    eyebrow: 'Cambridge B1 Preliminary · exam practice',
+    title: 'Reading <em>practice</em>',
+    intro: 'Work through all six parts of the B1 Preliminary Reading paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
+    tests: PET_TESTS,
+    notes: () => PET_GRAMMAR_NOTES,
+    storageKey: (testId) => `${PET_STORAGE_KEY}:${testId}`
+  }
+};
+
+let currentLevelId = 'fce';
 let currentTestId = 'test1';
 let FCE_PARTS = TESTS[currentTestId];
+
+function currentLevel() { return LEVELS[currentLevelId]; }
+function activeTests() { return currentLevel().tests; }
 
 let currentPart = null;
 let timerId = null;
@@ -27,7 +55,7 @@ function normalize(value) {
 
 function getProgress() {
   try {
-    return JSON.parse(localStorage.getItem(`${FCE_STORAGE_KEY}:${currentTestId}`) || '{}');
+    return JSON.parse(localStorage.getItem(currentLevel().storageKey(currentTestId)) || '{}');
   } catch (error) {
     return {};
   }
@@ -35,7 +63,7 @@ function getProgress() {
 
 function saveProgress(progress) {
   try {
-    localStorage.setItem(`${FCE_STORAGE_KEY}:${currentTestId}`, JSON.stringify(progress));
+    localStorage.setItem(currentLevel().storageKey(currentTestId), JSON.stringify(progress));
   } catch (error) {
     /* Private browsing can block storage; the site still works without it. */
   }
@@ -232,7 +260,9 @@ function renderQuestionList(part, answers, locked, details) {
         </label>`;
       }).join('')}</div>`;
     } else {
-      const letters = part.id === 'part5' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+      const letters = part.texts
+        ? part.texts.map((text) => text.label)
+        : (part.id === 'part5' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E']);
       body = `<div class="match-row"><select data-q="${question.id}" ${locked ? 'disabled' : ''}>
         <option value="">Choose…</option>
         ${letters.map((letter) => `<option value="${letter}" ${given === letter ? 'selected' : ''}>Text ${letter}</option>`).join('')}
@@ -280,21 +310,28 @@ function renderHome() {
     </article>`;
   }).join('');
 
+  const level = currentLevel();
   app.innerHTML = `
     <section class="hero">
       <div class="hero-copy">
-        <span class="eyebrow">Cambridge B2 First · exam practice</span>
-        <h2>Reading &amp; <em>Use of English</em></h2>
-        <p>Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.</p>
+        <span class="eyebrow">${esc(level.eyebrow)}</span>
+        <h2>${level.title}</h2>
+        <p>${esc(level.intro)}</p>
       </div>
       <div class="mascot-wrap">
         <img class="mascot" src="assets/mascot.png" alt="Friendly owl mascot holding a magic wand" width="512" height="512">
       </div>
     </section>
+    <section class="test-picker level-picker" aria-label="Choose Cambridge level">
+      <span class="test-picker-label">Exam level</span>
+      <div class="test-buttons">
+        ${Object.keys(LEVELS).map((id) => `<button class="test-button level-button ${id === currentLevelId ? 'active' : ''}" data-level="${id}" type="button" aria-pressed="${id === currentLevelId}">${esc(LEVELS[id].label)}</button>`).join('')}
+      </div>
+    </section>
     <section class="test-picker" aria-label="Choose test version">
       <span class="test-picker-label">Test version</span>
       <div class="test-buttons">
-        ${Object.keys(TESTS).map((id, index) => `<button class="test-button ${id === currentTestId ? 'active' : ''}" data-test="${id}" type="button" aria-pressed="${id === currentTestId}">Test ${index + 1}</button>`).join('')}
+        ${Object.keys(activeTests()).map((id, index) => `<button class="test-button ${id === currentTestId ? 'active' : ''}" data-test="${id}" type="button" aria-pressed="${id === currentTestId}">Test ${index + 1}</button>`).join('')}
       </div>
     </section>
     <section class="stats" aria-label="Your progress">
@@ -306,10 +343,20 @@ function renderHome() {
 }
 
 function setTest(id) {
-  if (!TESTS[id]) return;
+  if (!activeTests()[id]) return;
   stopTimer();
   currentTestId = id;
-  FCE_PARTS = TESTS[id];
+  FCE_PARTS = activeTests()[id];
+  renderHome();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setLevel(id) {
+  if (!LEVELS[id] || id === currentLevelId) return;
+  stopTimer();
+  currentLevelId = id;
+  if (!activeTests()[currentTestId]) currentTestId = Object.keys(activeTests())[0];
+  FCE_PARTS = activeTests()[currentTestId];
   renderHome();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -430,7 +477,7 @@ function nextPartButton() {
 }
 
 function renderGrammarFocus(part, details) {
-  const notes = GRAMMAR_NOTES[part.id] || [];
+  const notes = currentLevel().notes()[part.id] || [];
   if (!notes.length) return '';
 
   const wrong = details
@@ -559,6 +606,9 @@ app.addEventListener('input', updateProgress);
 app.addEventListener('change', updateProgress);
 
 app.addEventListener('click', (event) => {
+  const levelButton = event.target.closest('[data-level]');
+  if (levelButton) { setLevel(levelButton.dataset.level); return; }
+
   const testButton = event.target.closest('[data-test]');
   if (testButton) { setTest(testButton.dataset.test); return; }
 
@@ -575,7 +625,7 @@ app.addEventListener('click', (event) => {
 });
 
 document.getElementById('reset-progress').addEventListener('click', () => {
-  if (window.confirm(`Delete all saved scores for Test ${Object.keys(TESTS).indexOf(currentTestId) + 1} from this browser? Other test versions will not be affected.`)) {
+  if (window.confirm(`Delete all saved scores for ${currentLevel().label} Test ${Object.keys(activeTests()).indexOf(currentTestId) + 1} from this browser? Other versions and levels will not be affected.`)) {
     saveProgress({});
     renderHome();
   }
