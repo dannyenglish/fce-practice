@@ -28,6 +28,8 @@ Then open <http://localhost:8000>.
 
 The site is designed for GitHub Pages. Push the contents of this directory to a repository, then enable Pages from **Settings → Pages → Deploy from a branch → main / root**. An empty `.nojekyll` file is included so GitHub serves the raw assets.
 
+Local CSS and JavaScript files are loaded with a `?v=2` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+
 ## Editing the questions
 
 **FCE:** version 1 lives in `data.js` as `FCE_PARTS_V1`. Versions 2–3 are in `tests-extra.js` and versions 4–5 in `tests-more.js`; each version is registered in the `TESTS` object and built with the `P(partNumber, content)` helper, which adds the shared metadata.
