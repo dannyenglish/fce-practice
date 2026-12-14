@@ -8,6 +8,9 @@ const LEVELS = {
   fce: {
     id: 'fce',
     label: 'FCE · B2 First',
+    brand: 'FCE',
+    brandTitle: 'FCE Practice',
+    brandSub: 'Reading &amp; Use of English · B2 First',
     eyebrow: 'Cambridge B2 First · exam practice',
     title: 'Reading &amp; <em>Use of English</em>',
     intro: 'Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
@@ -18,12 +21,28 @@ const LEVELS = {
   pet: {
     id: 'pet',
     label: 'PET · B1 Preliminary',
+    brand: 'PET',
+    brandTitle: 'PET Practice',
+    brandSub: 'Reading · B1 Preliminary',
     eyebrow: 'Cambridge B1 Preliminary · exam practice',
     title: 'Reading <em>practice</em>',
     intro: 'Work through all six parts of the B1 Preliminary Reading paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
     tests: PET_TESTS,
     notes: () => PET_GRAMMAR_NOTES,
     storageKey: (testId) => `${PET_STORAGE_KEY}:${testId}`
+  },
+  key: {
+    id: 'key',
+    label: 'KEY · A2 Key',
+    brand: 'KEY',
+    brandTitle: 'KEY Practice',
+    brandSub: 'Reading · A2 Key',
+    eyebrow: 'Cambridge A2 Key · exam practice',
+    title: 'Reading <em>practice</em>',
+    intro: 'Work through all five reading parts of the A2 Key paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
+    tests: KEY_TESTS,
+    notes: () => KEY_GRAMMAR_NOTES,
+    storageKey: (testId) => `${KEY_STORAGE_KEY}:${testId}`
   }
 };
 
@@ -279,7 +298,18 @@ function renderQuestionList(part, answers, locked, details) {
 
 /* ---------- Rendering: views ---------- */
 
+function updateBrand() {
+  const level = currentLevel();
+  const mark = document.getElementById('brand-mark');
+  const title = document.getElementById('brand-title');
+  const sub = document.getElementById('brand-sub');
+  if (mark) mark.textContent = level.brand;
+  if (title) title.textContent = level.brandTitle;
+  if (sub) sub.innerHTML = level.brandSub;
+}
+
 function renderHome() {
+  updateBrand();
   stopTimer();
   currentPart = null;
   lastAnswers = null;
