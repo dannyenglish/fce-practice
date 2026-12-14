@@ -13,7 +13,7 @@ A free, static practice site for **A2 Key (KEY)**, **B1 Preliminary (PET)** and 
 - Count-up timer with a suggested time per part (turns red when you go over).
 - Soft sound effects for button presses, answer selection and marked answers (a high tone for correct answers, a low tone for wrong ones, plus a chime for a perfect score). Sounds are generated with Web Audio, so there are no audio files to load. The speaker button in the header mutes them and remembers the choice.
 - Best scores, attempt counts and an overall average saved in the browser with `localStorage`.
-- Playful "magic exam world" theme: starry deep-space background, floating owl mascot, colour-coded stages and glowing accents. Fully responsive, with reduced-motion support.
+- Two themes: the original "magic exam world" night mode (starry deep-space background, glowing accents) and a calm day mode using warm off-white, pale sage and muted sky blue with dark charcoal text. The toggle is in the header and its choice is remembered. Both themes are responsive and support reduced motion. Day-mode text and feedback colours were checked against WCAG AA contrast (body text 7:1 or better).
 - No build step, no dependencies, no server: plain HTML, CSS and JavaScript.
 
 ## Run locally
@@ -46,7 +46,7 @@ Each gap or question carries an `answer` and an `explanation`. For `gap-open` an
 
 `GRAMMAR_NOTES`, `PET_GRAMMAR_NOTES` and `KEY_GRAMMAR_NOTES` hold the B2, B1 and A2 grammar hints. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged.
 
-Progress is stored under `<level>-practice-progress-v1:<testId>` (for example `key-practice-progress-v1:test3`), so each version and level keeps its own scores. The **Reset** button clears only the currently selected version. The sound preference is stored separately under `exam-practice-sound-v1` and is shared by all levels.
+Progress is stored under `<level>-practice-progress-v1:<testId>` (for example `key-practice-progress-v1:test3`), so each version and level keeps its own scores. The **Reset** button clears only the currently selected version. The sound preference is stored separately under `exam-practice-sound-v1` and the theme under `exam-practice-theme-v1` (`light` or `night`, default `night`); both are shared by all levels.
 
 A2 Key Writing (Parts 6–7) and PET Writing need human marking, so only the auto-markable reading parts are included.
 

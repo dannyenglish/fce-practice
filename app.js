@@ -98,6 +98,28 @@ function formatTime(seconds) {
   return `${m}:${s}`;
 }
 
+/* ---------- Theme ---------- */
+
+const THEME_KEY = 'exam-practice-theme-v1';
+
+function loadTheme() {
+  try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'night'; }
+  catch (error) { return 'night'; }
+}
+
+let currentTheme = loadTheme();
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  const button = document.getElementById('theme-toggle');
+  if (!button) return;
+  const isLight = currentTheme === 'light';
+  button.classList.toggle('day', isLight);
+  button.setAttribute('aria-pressed', String(isLight));
+  button.setAttribute('aria-label', isLight ? 'Switch to night mode' : 'Switch to day mode');
+  button.title = isLight ? 'Day mode — click for night mode' : 'Night mode — click for day mode';
+}
+
 /* ---------- Sound ---------- */
 
 const SOUND_KEY = 'exam-practice-sound-v1';
@@ -742,6 +764,14 @@ app.addEventListener('click', (event) => {
   if (next) { startExercise(next.dataset.next); }
 });
 
+const themeToggle = document.getElementById('theme-toggle');
+themeToggle.addEventListener('click', () => {
+  currentTheme = currentTheme === 'night' ? 'light' : 'night';
+  try { localStorage.setItem(THEME_KEY, currentTheme); } catch (error) { /* storage may be blocked */ }
+  applyTheme();
+  playClick();
+});
+
 const soundToggle = document.getElementById('sound-toggle');
 soundToggle.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
@@ -758,5 +788,6 @@ document.getElementById('reset-progress').addEventListener('click', () => {
   }
 });
 
+applyTheme();
 updateSoundButton();
 renderHome();
