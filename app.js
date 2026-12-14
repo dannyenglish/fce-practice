@@ -187,6 +187,10 @@ function playTick() {
   tone(760, 0, 0.035, { type: 'sine', gain: 0.018 });
 }
 
+function playPlace() {
+  tone(620, 0, 0.06, { type: 'sine', endFrequency: 820, gain: 0.024 });
+}
+
 function playChime() {
   [523, 659, 784].forEach((frequency, index) => {
     tone(frequency, index * 0.085, 0.18, { type: 'sine', gain: 0.045 });
@@ -353,6 +357,12 @@ function renderGap(part, number, answers, locked) {
       <option value="">Choose…</option>
       ${part.sentences.map((sentence) => `<option value="${sentence.label}" ${value === sentence.label ? 'selected' : ''}>${sentence.label}. ${esc(sentence.text)}</option>`).join('')}
     </select>`;
+  } else if (part.type === 'gap-wordbank') {
+    const state = locked ? (isCorrect(part, number, value) ? ' correct' : ' wrong') : '';
+    const title = locked && state === ' wrong' ? ` title="Correct answer: ${esc(gap.answer)}"` : '';
+    control = `<button type="button" class="gap-control gap-slot${state}${value ? ' filled' : ''}" data-slot="${number}"${title} ${disabled}
+        aria-label="Answer ${number}${value ? `: ${esc(value)}` : ', empty'}"><span class="slot-text">${value ? esc(value) : '<span class="slot-placeholder">choose a word</span>'}</span><span class="slot-clear" aria-hidden="true">×</span></button>
+      <input type="hidden" class="gap-value" data-gap="${number}" value="${esc(value)}" ${disabled}>`;
   }
 
   return `<span class="gap-number">${number}</span>${control}`;
@@ -519,14 +529,25 @@ function renderExercise(answers = null) {
 
   let content = '';
 
-  if (part.type === 'gap-mc' || part.type === 'gap-open' || part.type === 'gap-word' || part.type === 'gapped-text') {
+  if (part.type === 'gap-mc' || part.type === 'gap-open' || part.type === 'gap-word' || part.type === 'gapped-text' || part.type === 'gap-wordbank') {
     let bank = '';
     if (part.type === 'gapped-text') {
       bank = `<section class="panel"><h3>Sentences A–H</h3><div class="sentence-bank">
         ${part.sentences.map((sentence) => `<div class="sentence"><span>${sentence.label}.</span><span>${esc(sentence.text)}</span></div>`).join('')}
       </div></section>`;
     }
-    if (part.wordBank) {
+    if (part.type === 'gap-wordbank') {
+      const help = locked
+        ? 'Words used in this part are shown on the lines.'
+        : 'Drag a word onto a line, or select a word and then tap the line. Tap × to remove a word.';
+      bank += `<section class="panel word-bank-panel"><h3>Word bank</h3>
+        <p class="bank-help" id="bank-help">${help}</p>
+        <div class="word-bank" role="group" aria-label="Word bank">
+          ${part.wordBank.map((word) => locked
+            ? `<span class="word-chip">${esc(word)}</span>`
+            : `<button type="button" class="word-chip" data-word="${esc(word)}" draggable="true" aria-pressed="false">${esc(word)}</button>`).join('')}
+        </div></section>`;
+    } else if (part.wordBank) {
       bank += `<section class="panel"><h3>Word bank</h3><div class="word-bank">
         ${part.wordBank.map((word) => `<span class="word-chip">${esc(word)}</span>`).join('')}
       </div></section>`;
@@ -593,10 +614,125 @@ function renderExercise(answers = null) {
     ${content}
     ${actions}`;
 
+  selectedWord = null;
   if (!locked) {
     startTimer();
     updateProgress();
+    if (part.type === 'gap-wordbank') refreshBankState();
   }
+}
+
+/* ---------- Word bank: select-and-tap or drag-and-drop ---------- */
+
+let selectedWord = null;
+let draggedWord = null;
+let touchDrag = null;
+let suppressChipClickChip = null;
+
+function bankInputs() {
+  return Array.from(document.querySelectorAll('input[data-gap]'));
+}
+
+function bankSlot(number) {
+  return document.querySelector(`[data-slot="${number}"]`);
+}
+
+function bankInput(number) {
+  return document.querySelector(`input[data-gap="${number}"]`);
+}
+
+function refreshBankState() {
+  const used = new Set(bankInputs().map((input) => input.value).filter(Boolean));
+  document.querySelectorAll('[data-word]').forEach((chip) => {
+    chip.classList.toggle('used', used.has(chip.dataset.word));
+    chip.classList.toggle('selected', selectedWord === chip.dataset.word);
+    chip.setAttribute('aria-pressed', String(selectedWord === chip.dataset.word));
+  });
+  document.querySelectorAll('[data-slot]').forEach((slot) => {
+    slot.classList.toggle('bank-active', Boolean(selectedWord || draggedWord));
+  });
+  const help = document.getElementById('bank-help');
+  if (help) {
+    help.textContent = selectedWord
+      ? `${selectedWord} selected — now tap the line where it goes.`
+      : 'Drag a word onto a line, or select a word and then tap the line. Tap × to remove a word.';
+  }
+}
+
+function paintSlot(slot, word) {
+  const label = slot.querySelector('.slot-text');
+  if (label) label.innerHTML = word ? esc(word) : '<span class="slot-placeholder">choose a word</span>';
+  slot.classList.toggle('filled', Boolean(word));
+  slot.setAttribute('aria-label', `Answer ${slot.dataset.slot}${word ? `: ${word}` : ', empty'}`);
+}
+
+function selectBankWord(word) {
+  selectedWord = selectedWord === word ? null : word;
+  refreshBankState();
+  playTick();
+}
+
+function placeBankWord(slot, word) {
+  if (!slot || slot.disabled || !word) return;
+  const input = bankInput(slot.dataset.slot);
+  if (!input) return;
+  /* A word lives in only one place: clear it from any other line first. */
+  bankInputs().forEach((other) => {
+    if (other !== input && other.value === word) {
+      other.value = '';
+      const otherSlot = bankSlot(other.dataset.gap);
+      if (otherSlot) paintSlot(otherSlot, '');
+    }
+  });
+  input.value = word;
+  paintSlot(slot, word);
+  selectedWord = null;
+  refreshBankState();
+  updateProgress();
+  playPlace();
+}
+
+function clearBankSlot(slot) {
+  const input = bankInput(slot.dataset.slot);
+  if (!input) return;
+  input.value = '';
+  paintSlot(slot, '');
+  refreshBankState();
+  updateProgress();
+  playTick();
+}
+
+function nudgeBankHelp() {
+  const help = document.getElementById('bank-help');
+  if (!help) return;
+  help.textContent = 'Select a word from the box first, then tap this line.';
+  help.classList.add('nudge');
+  setTimeout(() => help.classList.remove('nudge'), 1400);
+  playTick();
+}
+
+function slotAt(x, y) {
+  const element = document.elementFromPoint(x, y);
+  const slot = element && element.closest ? element.closest('[data-slot]') : null;
+  return slot && !slot.disabled ? slot : null;
+}
+
+function endTouchDrag(event, cancelled) {
+  const drag = touchDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  if (drag.active) {
+    /* Swallow only the synthetic click on the chip that was just dragged. */
+    suppressChipClickChip = drag.chip;
+    setTimeout(() => { suppressChipClickChip = null; }, 350);
+    const slot = cancelled ? null : slotAt(event.clientX, event.clientY);
+    if (slot) placeBankWord(slot, drag.word);
+  }
+  if (drag.ghost) drag.ghost.remove();
+  drag.chip.classList.remove('dragging');
+  document.querySelectorAll('.drop-hover').forEach((element) => element.classList.remove('drop-hover'));
+  touchDrag = null;
+  draggedWord = null;
+  refreshBankState();
 }
 
 function updateProgress() {
@@ -768,7 +904,20 @@ app.addEventListener('change', (event) => {
 });
 
 app.addEventListener('click', (event) => {
-  if (event.target.closest('button')) playClick();
+  const bankTarget = event.target.closest('[data-word], [data-slot]');
+  if (event.target.closest('button') && !bankTarget) playClick();
+
+  const chip = event.target.closest('[data-word]');
+  if (chip && chip === suppressChipClickChip) { suppressChipClickChip = null; return; }
+  if (chip) { selectBankWord(chip.dataset.word); return; }
+
+  const slot = event.target.closest('[data-slot]');
+  if (slot && !slot.disabled) {
+    if (event.target.closest('.slot-clear')) { clearBankSlot(slot); return; }
+    if (selectedWord) placeBankWord(slot, selectedWord);
+    else nudgeBankHelp();
+    return;
+  }
 
   const levelButton = event.target.closest('[data-level]');
   if (levelButton) { setLevel(levelButton.dataset.level); return; }
@@ -786,6 +935,97 @@ app.addEventListener('click', (event) => {
 
   const next = event.target.closest('[data-next]');
   if (next) { startExercise(next.dataset.next); }
+});
+
+/* Word bank: native drag and drop for mouse, pointer dragging for touch. */
+app.addEventListener('dragstart', (event) => {
+  const chip = event.target.closest('[data-word]');
+  if (!chip) return;
+  draggedWord = chip.dataset.word;
+  event.dataTransfer.setData('text/plain', draggedWord);
+  event.dataTransfer.effectAllowed = 'move';
+  chip.classList.add('dragging');
+  refreshBankState();
+});
+
+app.addEventListener('dragend', () => {
+  draggedWord = null;
+  document.querySelectorAll('.dragging').forEach((element) => element.classList.remove('dragging'));
+  document.querySelectorAll('.drop-hover').forEach((element) => element.classList.remove('drop-hover'));
+  refreshBankState();
+});
+
+app.addEventListener('dragover', (event) => {
+  const slot = event.target.closest('[data-slot]');
+  if (!slot || slot.disabled || !draggedWord) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  slot.classList.add('drop-hover');
+});
+
+app.addEventListener('dragleave', (event) => {
+  const slot = event.target.closest('[data-slot]');
+  if (slot) slot.classList.remove('drop-hover');
+});
+
+app.addEventListener('drop', (event) => {
+  const slot = event.target.closest('[data-slot]');
+  if (!slot || slot.disabled) return;
+  event.preventDefault();
+  const word = draggedWord || event.dataTransfer.getData('text/plain');
+  slot.classList.remove('drop-hover');
+  placeBankWord(slot, word);
+});
+
+app.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'mouse') return;
+  const chip = event.target.closest('[data-word]');
+  if (!chip) return;
+  try { chip.setPointerCapture(event.pointerId); } catch (error) { /* capture is optional */ }
+  touchDrag = {
+    id: event.pointerId,
+    word: chip.dataset.word,
+    startX: event.clientX,
+    startY: event.clientY,
+    active: false,
+    ghost: null,
+    chip
+  };
+});
+
+document.addEventListener('pointermove', (event) => {
+  const drag = touchDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag.active) {
+    if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 9) return;
+    drag.active = true;
+    draggedWord = drag.word;
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-ghost';
+    ghost.textContent = drag.word;
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+    drag.chip.classList.add('dragging');
+    refreshBankState();
+  }
+  event.preventDefault();
+  if (drag.ghost) {
+    drag.ghost.style.left = `${event.clientX}px`;
+    drag.ghost.style.top = `${event.clientY}px`;
+  }
+  document.querySelectorAll('.drop-hover').forEach((element) => element.classList.remove('drop-hover'));
+  const slot = slotAt(event.clientX, event.clientY);
+  if (slot) slot.classList.add('drop-hover');
+}, { passive: false });
+
+document.addEventListener('pointerup', (event) => endTouchDrag(event, false));
+document.addEventListener('pointercancel', (event) => endTouchDrag(event, true));
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && selectedWord) {
+    selectedWord = null;
+    refreshBankState();
+  }
 });
 
 const themeToggle = document.getElementById('theme-toggle');
