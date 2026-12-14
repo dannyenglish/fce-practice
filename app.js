@@ -281,6 +281,7 @@ function renderHome() {
 
   app.innerHTML = `
     <section class="hero">
+      <span class="eyebrow">Cambridge B2 First · exam practice</span>
       <h2>Reading &amp; Use of English</h2>
       <p>Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.</p>
     </section>
