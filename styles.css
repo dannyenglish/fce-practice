@@ -911,6 +911,22 @@ button.word-chip:focus-visible, .gap-slot:focus-visible { outline: 2px solid var
 .quick-review h3 { margin-bottom: 10px; }
 .quick-review .review-item { padding: 12px 0; }
 .quick-review .review-answer { font-size: 13px; }
+.review-intro { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.review-intro strong { color: var(--ink); }
+.review-perfect {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 18px 14px 10px;
+}
+.review-perfect-star {
+  display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 10px;
+  border-radius: 50%; background: var(--good-soft); border: 1px solid var(--good);
+  color: var(--good); font-size: 24px;
+}
+.review-perfect h4 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+.review-perfect p { margin: 0; max-width: 400px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+[data-theme="light"] .review-intro { color: #4B5563; }
+[data-theme="light"] .review-perfect-star { background: #DCFCE7; border-color: #A7F3D0; color: #15803D; }
+[data-theme="light"] .review-perfect p { color: #4B5563; }
 .grammar-intro { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 .grammar-item { padding: 12px 0; border-top: 1px solid var(--line); }
 .grammar-item:first-of-type { border-top: none; }
@@ -1248,6 +1264,80 @@ body.account-open { overflow: hidden; }
 .account-submit:hover { transform: translateY(-2px); background: var(--brand-soft); border-color: var(--brand); }
 .account-submit span:last-child { font-size: 17px; opacity: 0.85; }
 
+/* Password / email-code switch, remembered address and profile helpers. */
+.account-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; margin: 0 0 10px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.account-tab {
+  padding: 7px 8px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; color: var(--muted);
+  font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.account-tab:hover { color: var(--ink); }
+.account-tab.is-active {
+  background: var(--surface); border-color: var(--line); color: var(--brand-bright);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+}
+.account-saved-email {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 8px 12px; margin-bottom: 9px; border-radius: 11px;
+  background: var(--brand-soft); border: 1px solid var(--line);
+  font-size: 11.5px; color: var(--muted);
+}
+.account-saved-email strong { color: var(--ink); font-weight: 800; word-break: break-all; }
+.account-saved-email button {
+  margin-left: auto; padding: 3px 7px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--surface);
+  color: var(--brand-bright); font: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.account-saved-email button:hover { border-color: var(--brand); }
+.account-new-user { padding: 2px 0 0; }
+.account-new-user[hidden] { display: none; }
+.account-hint { margin: 0 0 9px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+.account-switch { margin: 9px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); text-align: center; }
+.account-switch button {
+  padding: 0; border: 0; background: transparent; color: var(--brand-bright);
+  font: inherit; font-size: 11.5px; font-weight: 800; text-decoration: underline; cursor: pointer;
+}
+.account-switch button:hover { color: var(--ink); }
+.account-submit-primary {
+  border-color: transparent; background: var(--grad); color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(141, 107, 255, 0.22);
+}
+.account-submit-primary:hover { background: var(--grad); border-color: transparent; filter: brightness(1.06); }
+.account-footer-split .account-later:first-child { margin-left: 0; }
+.account-footer-split .account-later + .account-later { margin-left: auto; }
+
+/* First-time sign-up step: keep only the code + name + password fields. */
+.account-compact-lead, .account-compact-back { display: none; }
+.account-modal.account-compact .account-lead,
+.account-modal.account-compact .account-perks,
+.account-modal.account-compact .account-provider,
+.account-modal.account-compact .account-onetap,
+.account-modal.account-compact .account-divider,
+.account-modal.account-compact .account-tabs,
+.account-modal.account-compact .account-email-note,
+.account-modal.account-compact .account-switch { display: none; }
+.account-modal.account-compact .account-compact-lead {
+  display: block; margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: var(--muted);
+}
+.account-modal.account-compact .account-compact-back {
+  display: block; margin: 10px 0 0; text-align: center;
+}
+.account-modal.account-compact .account-compact-back button {
+  padding: 0; border: 0; background: transparent; color: var(--brand-bright);
+  font: inherit; font-size: 11.5px; font-weight: 800; text-decoration: underline; cursor: pointer;
+}
+.account-modal.account-compact .account-cover { height: 62px; }
+.account-modal.account-compact .account-avatar { width: 58px; height: 58px; border-radius: 18px; }
+.account-modal.account-compact .account-avatar-initials { font-size: 21px; }
+.account-modal.account-compact .account-email-note { margin-bottom: 6px; }
+[data-theme="light"] .account-modal.account-compact .account-compact-lead { color: #4B5563; }
+[data-theme="light"] .account-modal.account-compact .account-compact-back button { color: #0369A1; }
+
 .account-notice {
   display: flex; gap: 12px; align-items: flex-start;
   padding: 13px 14px; border-radius: 13px; margin-bottom: 18px;
@@ -1553,6 +1643,14 @@ body.account-open { overflow: hidden; }
 [data-theme="light"] .account-inline-button:hover { background: #E0F2FE; border-color: #0284C7; }
 [data-theme="light"] .account-submit { background: #FFFFFF; border-color: #D6DBD9; color: #0369A1; }
 [data-theme="light"] .account-submit:hover { background: #E0F2FE; border-color: #0284C7; }
+[data-theme="light"] .account-tabs { background: #EEF2F6; border-color: #D6DBD9; }
+[data-theme="light"] .account-tab.is-active { background: #FFFFFF; border-color: #D6DBD9; color: #0369A1; box-shadow: 0 2px 8px rgba(31, 41, 55, 0.09); }
+[data-theme="light"] .account-tab:hover { color: #1F2937; }
+[data-theme="light"] .account-saved-email { background: #E0F2FE; border-color: #BAE6FD; color: #4B5563; }
+[data-theme="light"] .account-saved-email button { background: #FFFFFF; border-color: #D6DBD9; color: #0369A1; }
+[data-theme="light"] .account-switch, [data-theme="light"] .account-hint, [data-theme="light"] .account-divider, [data-theme="light"] .account-email-note { color: #4B5563; }
+[data-theme="light"] .account-switch button { color: #0369A1; }
+[data-theme="light"] .account-submit-primary { background: linear-gradient(135deg, #0369A1, #0F766E); border-color: transparent; color: #FFFFFF; box-shadow: 0 8px 18px rgba(3, 105, 161, 0.20); }
 [data-theme="light"] .account-notice, [data-theme="light"] .account-notice p { color: #713F12; }
 [data-theme="light"] .account-notice { background: #FEF9C3; border-color: #F1DFA0; }
 [data-theme="light"] .account-notice-icon { background: #92400E; color: #FFFBEB; }
@@ -1574,16 +1672,25 @@ body.account-open { overflow: hidden; }
   .account-banner { padding: 10px 12px; font-size: 12px; }
   .account-overlay { padding: 12px; }
   .account-modal { max-height: min(96vh, 840px); border-radius: 22px; }
-  .account-cover { height: 92px; }
+  .account-cover { height: 86px; }
   .account-avatar { width: 66px; height: 66px; border-radius: 21px; }
   .account-avatar-initials { font-size: 24px; }
-  .account-content { padding: 16px 18px 16px; }
+  .account-content { padding: 16px 18px 14px; }
   .account-perks { gap: 6px; }
   .account-perk { padding: 8px 6px; gap: 5px; font-size: 10.5px; }
   .account-perk svg { width: 13px; height: 13px; }
   .account-divider { margin: 10px 0 5px; }
   .account-email-note { margin-bottom: 7px; }
   .account-field { margin-bottom: 7px; }
+  .account-hint { margin-bottom: 5px; }
+  .account-footer { margin-top: 8px; padding-top: 8px; }
+  .account-tabs { margin-bottom: 8px; }
+  .account-tab { padding: 6px 6px; font-size: 11.5px; }
+  .account-saved-email { padding: 7px 10px; margin-bottom: 7px; }
+  .account-hint { margin-bottom: 7px; }
+  .account-switch { margin-top: 7px; }
+  .account-actions { gap: 6px; }
+  .account-actions .primary-button, .account-actions .secondary-button { font-size: 12px; padding: 9px 6px; }
   [data-theme="light"] .action-bar { background: rgba(250, 249, 246, 0.96); }
 }
 

@@ -639,7 +639,7 @@ function renderExercise(answers = null) {
     content = `${bank}<section class="panel"><h3>${esc(part.segmentsTitle || 'Text')}</h3>${renderSegments(part, answers, locked)}</section>`;
 
     if (locked) {
-      content += `<section class="panel"><h3>Answer review</h3>
+      content += `<section class="panel"><h3>All answers &amp; explanations</h3>
         ${details.map((detail) => `<div class="review-item">
           <div class="review-head"><strong>${detail.label}</strong>
             <span class="review-answer ${detail.correct ? 'good' : 'bad'}">${detail.correct ? '✓' : '✗'} ${esc(detail.expected)}</span></div>
@@ -883,7 +883,15 @@ function renderGrammarFocus(part, details) {
 function renderResults() {
   const { result, elapsed, part, pointsGain, pointsTotal } = lastResult;
   const percent = Math.round((result.correct / result.total) * 100);
-  const message = percent >= 80 ? 'Excellent work!' : percent >= 60 ? 'Good progress — review the explanations below.' : 'Keep going — the explanations below will help.';
+  /* Quick review is a fix-it list: only the answers the student missed. */
+  const missed = result.details.filter((detail) => !detail.correct);
+  const message = missed.length === 0
+    ? 'Perfect — every answer was correct!'
+    : percent >= 80
+      ? `Excellent work! Just ${missed.length} to look at below.`
+      : percent >= 60
+        ? `Good progress — fix the ${missed.length} question${missed.length === 1 ? '' : 's'} below.`
+        : 'Keep going — the explanations below will help.';
   const pointsLine = pointsGain > 0
     ? `<p class="points-earned">★ +${pointsGain} points earned · ${pointsTotal.toLocaleString()} total</p>`
     : '<p class="points-earned quiet">No new points this time — beat your best score on this part to earn more.</p>';
@@ -906,15 +914,22 @@ function renderResults() {
     ${rankPanelHtml()}
     ${renderGrammarFocus(part, result.details)}
     <section class="panel quick-review" aria-label="Quick review">
-      <h3>Quick review</h3>
-      ${result.details.map((detail) => `<div class="review-item">
+      <h3>Quick review · ${missed.length ? `${missed.length} to fix` : 'all correct'}</h3>
+      ${missed.length
+        ? `<p class="review-intro">Only the questions you got wrong are shown here. To see every answer, use <strong>Full walkthrough</strong> below.</p>
+           ${missed.map((detail) => `<div class="review-item">
         <div class="review-head">
           <strong>${detail.label}</strong>
-          <span class="review-answer ${detail.correct ? 'good' : 'bad'}">${detail.correct ? '✓' : '✗'} ${esc(detail.expected)}</span>
+          <span class="review-answer bad">✗ ${esc(detail.expected)}</span>
         </div>
-        ${detail.correct ? '' : `<p class="review-explain">You answered: ${detail.given ? esc(detail.given) : 'no answer'}</p>`}
+        <p class="review-explain">You answered: ${detail.given ? esc(detail.given) : 'no answer'}</p>
         <p class="review-explain">${esc(detail.explanation)}</p>
-      </div>`).join('')}
+      </div>`).join('')}`
+        : `<div class="review-perfect">
+          <span class="review-perfect-star" aria-hidden="true">★</span>
+          <h4>Nothing to fix — brilliant work!</h4>
+          <p>You answered all ${result.total} question${result.total === 1 ? '' : 's'} correctly. Full walkthrough still shows every answer and explanation.</p>
+        </div>`}
     </section>
     <div class="action-bar">
       <button class="primary-button" id="retry" type="button">Try again</button>

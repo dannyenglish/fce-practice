@@ -10,13 +10,13 @@ A free, static practice site for **A2 Flyers (FLYERS)**, **A2 Key (KEY)**, **B1 
 - A calm, non-punitive points system: 10 points for every correct answer that beats your best score on a part, plus 25 once for a perfect part. Wrong answers never cost points and replaying a part at the same score cannot farm points. The lifetime total (stored globally under `exam-practice-points-v1`), a gentle rank ladder from "First steps" to "Grand wizard" and progress to the next rank are shown in the header, on the home screen and on the results page, alongside the points earned in that attempt.
 - Progress is tracked separately for each level and each version.
 - Instant marking with a short explanation for every answer.
-- A quick review at the end of each exercise: every answer and explanation on the results page, plus an optional full walkthrough in context.
+- A **Quick review** at the end of each exercise that lists **only the questions the student got wrong** (with their answer, the correct answer and the explanation), plus a celebration panel when nothing was missed. **Full walkthrough** still shows every answer and explanation in context.
 - A Grammar focus section that highlights the language points behind the questions the student missed, so they can fix the underlying issue rather than just note the answer.
 - Count-up timer with a suggested time per part (turns red when you go over).
 - Soft sound effects for button presses, answer selection and marked answers (a high tone for correct answers, a low tone for wrong ones, plus a chime for a perfect score). Sounds are generated with Web Audio, so there are no audio files to load. The speaker button in the header mutes them and remembers the choice.
 - Best scores, attempt counts and an overall average saved in the browser with `localStorage`.
 - Two themes: the original "magic exam world" night mode (starry deep-space background, glowing accents) and a calm day mode using warm off-white, pale sage and muted sky blue with dark charcoal text. The toggle is in the header and its choice is remembered; day mode is the default for new visitors. Both themes are responsive and support reduced motion. Day-mode text and feedback colours were checked against WCAG AA contrast (body text 7:1 or better).
-- Optional student accounts: **Sign in** offers two choices — one tap with a WorkBuddy account, or an email one-time code (**Send code** → enter the code). Neither needs a **password**, and both are optional. When signed in, progress and points are saved to the cloud and restored on any device; signed-out students keep working locally with no account. See [Student accounts](#student-accounts).
+- Optional student accounts: **Sign in** offers one tap with a WorkBuddy account, an email one-time code (first visit), or a **password** so returning students never need a code. Signed-in students get a **profile page** to choose a display name and set or reset their password. Progress, points and the profile are saved to the cloud and restored on any device; signed-out students keep working locally with no account. See [Student accounts](#student-accounts).
 - No build step and no framework: plain HTML, CSS and JavaScript. The only external runtime dependency is the WorkBuddy cloud SDK loaded from its CDN for sign-in.
 
 ## Run locally
@@ -31,9 +31,9 @@ Then open <http://localhost:8000>.
 
 The site is designed for GitHub Pages. Push the contents of this directory to a repository, then enable Pages from **Settings → Pages → Deploy from a branch → main / root**. An empty `.nojekyll` file is included so GitHub serves the raw assets.
 
-Local CSS and JavaScript files are loaded with a `?v=10` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+Local CSS and JavaScript files are loaded with a `?v=11` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
 
-**Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides both sign-in methods and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
+**Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides the sign-in form and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
 
 ## Student accounts
 
@@ -44,16 +44,23 @@ Local CSS and JavaScript files are loaded with a `?v=10` query string so browser
 - The **Reset progress** button calls `ExamAccount.afterReset(scopeKey)`, which deletes only that level/version row from the cloud; points are kept.
 - The results hero says "saved to your account" instead of "on this device" when signed in.
 
-**Sign-in dialog:** a themed account sheet with a gradient cover and avatar, three benefit chips (Any device · Points & rank · No password), a primary one-tap button and an optional secondary email path: a divider, an email field with an inline **Send code** button, a code field and a **Sign in with email** button. Inline status messages show info / error / success. It adapts to day and night mode, animates in with a fade and lift (disabled under `prefers-reduced-motion`), and fits without scrolling at 390px and 1200px widths. The signed-in state shows the student's initials (or email initial) and a live sync-status dot.
+**Account dialog:** a themed account sheet with a gradient cover and avatar, three benefit chips (Any device · Points & rank · No codes later) and inline info / error / success messages. It adapts to day and night mode, animates in with a fade and lift (disabled under `prefers-reduced-motion`). There are three views:
 
-**Sign-in methods:** both are optional and neither uses a password.
+- **Sign in** — a primary one-tap button, then a **Password / Email code** tab pair for the optional email path.
+- **Account** — initials, a live sync-status dot, and **Edit profile / Sync now / Sign out**.
+- **Profile** — a display-name field and a password section (see below).
 
-- `Continue with WorkBuddy` (the primary button) — OAuth through the platform relay, returning to the site root and preserving query parameters such as `sharecode`. At startup `restoreAuth()` dispatches a WorkBuddy callback to `handleWorkBuddyCallback()`, removes `code`/`state`/`provider` from the URL, then restores the session with `getSession()`.
-- Email code (the optional secondary path) — `sendOtp({ email })` returns a `verificationId` and `isExistingUser`, held in `pendingOtp`; `verifyOtp({ email, verificationId, isExistingUser, token })` signs the student in. A new code is only sent from the **Send code** button (or Enter in the email field), never from the submit handler, so retries reuse the same challenge. Enter in the email field sends the code; Enter in the code field signs in.
+When a code is sent to a brand-new account, the sheet drops its marketing chrome and becomes a compact "Almost there!" step (smaller cover, only the code / name / password fields) so everything fits a 390px phone without scrolling. All dialog states fit at 390px and 1200px in both themes.
 
-The app never calls `signInWithPassword` or `signUp`, stores no email in `localStorage`, and collects no password anywhere. The address only lives in the cloud session.
+**Sign-in methods:** all optional; only the password path needs no code.
 
-**Why there is no username + password:** the cloud auth provider has no username registration. `signUp` requires a `verificationToken` obtained from an email/SMS OTP (the SDK explicitly rejects "username+password-only signup"), and `signInWithPassword` accepts only `email` or `phone`. A "username + password, no email" account therefore cannot exist on the cloud backend. A local-only account would be a mock identity that cannot satisfy the `owner_id = auth.uid()` row-level security policy, so it is deliberately not implemented; it would also silently remove the cross-device sync. Students who want cross-device progress choose either the one-tap WorkBuddy sign-in or an email code, and everyone else continues without an account.
+- `Continue with WorkBuddy` — OAuth through the platform relay, returning to the site root and preserving query parameters such as `sharecode`. At startup `restoreAuth()` dispatches a WorkBuddy callback to `handleWorkBuddyCallback()`, removes `code`/`state`/`provider` from the URL, then restores the session with `getSession()`.
+- **Email code** (first visit) — `sendOtp({ email })` returns `verificationId` and `isExistingUser`, held in `pendingOtp`; `verifyOtp({ email, verificationId, isExistingUser, token })` signs the student in. A new code is only sent from the **Send code** button (or Enter in the email field), never from the submit handler. For a **new** account, two extra fields appear: a display name and a password. Passing `password` to `verifyOtp` makes the SDK create the account *with* that password, so a brand-new student never needs another code. Enter in the code field signs in.
+- **Password** (returning students) — `signInWithPassword({ email, password })`. The address is prefilled from the last successful sign-in on that device (with a **Change** link), so a student normally only types their password. A wrong password gets a friendly hint to switch to Email code instead of an "session expired" message.
+
+**Profile page:** reached with **Edit profile** when signed in. The display name is saved to the `exam-practice-profile-v1` scope (locally and in the cloud) and immediately updates the header label and avatar initials. The password section uses `resetPasswordForEmail(email)` → `{ updateUser({ nonce, password }) }`: one email code authorises setting or resetting the password, after which the student signs in with the password. This also covers accounts created before password sign-in existed and students who forgot their password. Passwords require at least 6 characters and are never stored in this app — only in the cloud auth provider. The email address is kept in `localStorage` solely to prefill the sign-in form on that device; signing out keeps the address but clears the name so a shared device cannot show the previous student's name.
+
+**Why a username alone still isn't the login ID:** the cloud auth provider has no username registration. `signUp` requires a `verificationToken` from an email/SMS OTP (the SDK explicitly rejects "username+password-only signup"), and `signInWithPassword` accepts only `email` or `phone`. The **email address remains the login ID**, but a student who sets a password never needs a code from that address again; the display name is only for showing in the app. A local-only account would be a mock identity that cannot satisfy the `owner_id = auth.uid()` row-level security policy, so it is deliberately not implemented.
 
 **Data model:** one table, `student_progress`, in the app's cloud database:
 
@@ -61,13 +68,13 @@ The app never calls `signInWithPassword` or `signUp`, stores no email in `localS
 |---|---|---|
 | `id` | bigint identity | primary key |
 | `owner_id` | text | `NOT NULL DEFAULT auth.uid()` — set by the database, never sent by the app |
-| `scope_key` | text | the same key used in `localStorage` (for example `flyers-practice-progress-v1:test1`, or `exam-practice-points-v1`) |
-| `payload` | jsonb | the progress object for that scope, or `{ "points": n }` |
+| `scope_key` | text | the same key used in `localStorage` (for example `flyers-practice-progress-v1:test1`, `exam-practice-points-v1`, or `exam-practice-profile-v1`) |
+| `payload` | jsonb | the progress object for that scope, `{ "points": n }`, or `{ name, email, updatedAt }` for the profile |
 | `updated_at` | timestamptz | last write |
 
 Row-level security is enabled with owner-only policies (`owner_id = auth.uid()`) for select, insert, update and delete, plus table grants to `authenticated` and `anon`; anonymous callers get no rows. The app performs an auth gate (`cloud.auth.getSession()`) before reading or writing, writes run one at a time, and an update that matches no own row falls back to an insert (retrying the update once on a unique-key race with another device).
 
-**Sync and merge:** signing in (or pressing **Sync now**) reads all of the student's rows. Each progress scope is merged part-by-part: higher `best`, higher `attempts`, `perfectBonus` kept if either device earned it, and the latest `lastDate`; points take the higher of local and cloud. The merged result is written back to both `localStorage` and the cloud, so no device's work is lost. Signing out keeps the local copy on that device.
+**Sync and merge:** signing in (or pressing **Sync now**) reads all of the student's rows. Each progress scope is merged part-by-part: higher `best`, higher `attempts`, `perfectBonus` kept if either device earned it, and the latest `lastDate`; points take the higher of local and cloud. The profile scope is **not** merged as a progress object — it is a last-write-wins document using its `updatedAt` timestamp, so a name saved on one device wins over an older copy on another. The merged result is written back to both `localStorage` and the cloud, so no device's work is lost. Signing out keeps the local copy on that device.
 
 ## Editing the questions
 
@@ -92,7 +99,7 @@ Each gap or question carries an `answer` and an `explanation`. For `gap-open` an
 
 `GRAMMAR_NOTES`, `PET_GRAMMAR_NOTES`, `KEY_GRAMMAR_NOTES` and `FLYERS_GRAMMAR_NOTES` hold the B2, B1 and A2 hints. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged. Flyers uses a friendlier “Language focus” heading for younger learners.
 
-Progress is stored under `<level>-practice-progress-v1:<testId>` (for example `key-practice-progress-v1:test3`), so each version and level keeps its own scores. Each part record also has `perfectBonus`, which stops the 25-point perfect-part bonus being awarded twice. The **Reset** button clears only the currently selected version; it does not remove earned points. The sound preference is stored separately under `exam-practice-sound-v1`, the theme under `exam-practice-theme-v1` (`light` or `night`, default `light` — only an explicit saved `night` overrides it), and the lifetime points total under `exam-practice-points-v1`; all three are shared by every level. The browser `theme-color` meta follows the active theme. Point constants and the rank ladder live in the "Points" section of `app.js` (`POINTS_PER_CORRECT`, `PERFECT_BONUS`, `RANKS`).
+Progress is stored under `<level>-practice-progress-v1:<testId>` (for example `key-practice-progress-v1:test3`), so each version and level keeps its own scores. Each part record also has `perfectBonus`, which stops the 25-point perfect-part bonus being awarded twice. The **Reset** button clears only the currently selected version; it does not remove earned points. The sound preference is stored separately under `exam-practice-sound-v1`, the theme under `exam-practice-theme-v1` (`light` or `night`, default `light` — only an explicit saved `night` overrides it), the lifetime points total under `exam-practice-points-v1`, and the student profile (`name`, `email`, `updatedAt`) under `exam-practice-profile-v1`; all four are shared by every level. The browser `theme-color` meta follows the active theme. Point constants and the rank ladder live in the "Points" section of `app.js` (`POINTS_PER_CORRECT`, `PERFECT_BONUS`, `RANKS`).
 
 Flyers Part 7 (a story from three pictures) and Speaking, A2 Key Writing (Parts 6–7) and PET Writing need human marking or audio, so only the auto-markable reading parts are included.
 
