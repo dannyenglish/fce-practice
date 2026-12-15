@@ -22,9 +22,9 @@ A free, static practice site for **A2 Flyers (FLYERS)**, **A2 Key (KEY)**, **B1 
 
 ## Egg shop & farm
 
-`farm.js` adds two screens, reachable from the header (**Egg shop** / **My farm**), a home-page card, the rank panel and the results page. Everything is inline SVG and CSS — no image files, no extra requests.
+`farm.js` adds two screens, reachable from the header (**Egg shop** / **My farm**), a home-page card, the rank panel and the results page. Everything is inline SVG, CSS and Web Audio — no image files, no audio files, no extra requests.
 
-**Ten species, ten paddocks.** The farm page shows one numbered section per animal, with the animals you own standing on a little grass scene, a rarity chip, a count and the egg that produces it. Empty paddocks show a dashed placeholder and the egg/price that will fill them. A collection tracker counts how many of the ten species you have discovered, and a "Newest arrival" card shows the last hatch.
+**Ten species, ten paddocks.** The farm page shows one numbered section per animal, with the animals you own wandering around a little grass scene, a rarity chip, a count and the egg that produces it. Empty paddocks show a dashed placeholder and the egg/price that will fill them. A collection tracker counts how many of the ten species you have discovered, and a "Newest arrival" card shows the last hatch. Up to four animals per species are drawn; a `+N` badge covers any extras.
 
 **Four eggs on sale:**
 
@@ -35,11 +35,15 @@ A free, static practice site for **A2 Flyers (FLYERS)**, **A2 Key (KEY)**, **B1 
 | T-Rex egg | 3,000 | Epic | always a T-Rex |
 | Dragon egg | 6,000 | Legendary | always a Dragon |
 
-The seven common animals randomised inside the 500-point egg are **Chicken, Duck, Rabbit, Sheep, Pig, Cow, Goat**. Duplicates are allowed — each one adds another animal to that paddock. Rare species can only come from their own priced egg, so their cost always means something. A purchase opens a tap-to-crack dialog with a wobbling egg, a crack animation, a chime (a longer fanfare for the Dragon) and a "New species!" badge on first discovery. Buttons are disabled with a shortfall note when the balance is too low; nothing is deducted until the purchase succeeds.
+The seven common animals randomised inside the 500-point egg are **Chicken, Duck, Rabbit, Sheep, Pig, Cow, Goat**. Duplicates are allowed — each one adds another animal to that paddock. Rare species can only come from their own priced egg, so their cost always means something. A purchase opens a tap-to-crack dialog with a wobbling egg, a crack animation, a chime (a longer fanfare for the Dragon), the hatched animal's voice and a "New species!" badge on first discovery. Buttons are disabled with a shortfall note when the balance is too low; nothing is deducted until the purchase succeeds.
 
 **Points are never stored as a spendable number.** `exam-practice-points-v1` stays the lifetime earned total (used for ranks), and `exam-practice-farm-v1` stores only `{ animals: {id: count}, lastHatch, updatedAt }`. Spending is *derived* from the animals owned: `balance = earned - Σ(count × species price)`. This makes the cloud merge safe: `mergeStates()` takes the higher count for every species from both devices, so no animal is ever lost and no spent points can be refunded by an offline device syncing later. Reset progress does not touch points, eggs or animals.
 
 **Syncing:** the farm scope is a `student_progress` row like any other, but `account.js` merges it with `ExamFarm.mergeStates()` instead of `mergeProgress()` (which would destroy the animal-count shape). It is always pulled on sign-in, even on a device that has never bought an egg. After a purchase `ExamAccount.afterLocalSave('exam-practice-farm-v1')` queues the debounced cloud write.
+
+**Animation and animal voices.** Each drawn animal is a real `<button>` positioned absolutely in its paddock. A slow `farm-roam` keyframe moves it around its own patch of field (with a small tilt), while a separate `farm-breathe` animation on the inner wrapper adds an idle bob. Per-animal durations, delays and drift distances come from `roamVars()`, a deterministic hash of species + index, so a cloud-sync re-render never makes the herd jump. `prefers-reduced-motion: reduce` turns every farm animation off.
+
+Tapping an animal plays its own synthesised voice, makes it hop (`farm-speak`) and shows a short speech bubble ("Moooo!", "Hissss!", "ROAR!" …). **Hear the farm** plays one voice per owned species in sequence, hopping each animal as it speaks. The hatch reveal also plays the new animal's voice on top of the existing chime/fanfare. All ten voices are built in `VOICES` from oscillators, pitch slides, vibrato and shaped white noise via the shared `audio()` helper in `app.js` — they therefore respect the header **Sound** toggle and browser autoplay rules. If sound is muted, a small inline hint tells the student to switch it back on, but the hop and speech bubble still give visual feedback. `soundIsOn()` in `app.js` is the only new cross-file hook.
 
 ## Run locally
 
@@ -53,7 +57,7 @@ Then open <http://localhost:8000>.
 
 The site is designed for GitHub Pages. Push the contents of this directory to a repository, then enable Pages from **Settings → Pages → Deploy from a branch → main / root**. An empty `.nojekyll` file is included so GitHub serves the raw assets.
 
-Local CSS and JavaScript files are loaded with a `?v=12` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+Local CSS and JavaScript files are loaded with a `?v=13` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
 
 **Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides the sign-in form and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
 

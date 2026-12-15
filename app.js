@@ -216,6 +216,9 @@ function playResultSound(result) {
   if (result.correct === result.total) playChime();
 }
 
+/* Used by the farm so animal voices stay silent when sounds are muted. */
+function soundIsOn() { return soundEnabled; }
+
 function updateSoundButton() {
   const button = document.getElementById('sound-toggle');
   if (!button) return;
@@ -1062,7 +1065,7 @@ app.addEventListener('change', (event) => {
 
 app.addEventListener('click', (event) => {
   const bankTarget = event.target.closest('[data-word], [data-slot]');
-  if (event.target.closest('button') && !bankTarget) playClick();
+  if (event.target.closest('button') && !bankTarget && !event.target.closest('[data-animal-sound]')) playClick();
 
   const chip = event.target.closest('[data-word]');
   if (chip && chip === suppressChipClickChip) { suppressChipClickChip = null; return; }

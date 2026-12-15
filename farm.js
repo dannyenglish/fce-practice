@@ -290,6 +290,253 @@
     </svg>`;
   }
 
+  /* ---------- Animal voices (synthesised with Web Audio; no audio files) ----------
+     Each species gets its own little cry, built from oscillators and shaped
+     noise. Using the shared audio() helper means the header Sound toggle and
+     browser autoplay rules are respected automatically. */
+
+  const SOUND_WORDS = {
+    chicken: 'Cluck cluck!', duck: 'Quack quack!', rabbit: 'Sniff sniff!',
+    sheep: 'Baa!', pig: 'Oink oink!', cow: 'Moooo!', goat: 'Meeeh!',
+    cobra: 'Hissss!', trex: 'ROAR!', dragon: 'RRROOAR!'
+  };
+  const SOUND_OFF_TEXT = 'Sound is off — tap Sound in the header to hear the animals.';
+
+  let noiseBuffer = null;
+  let hintTimer = null;
+  let medleyTimers = [];
+
+  function getNoise(ctx) {
+    if (!noiseBuffer || noiseBuffer.sampleRate !== ctx.sampleRate) {
+      const length = Math.floor(ctx.sampleRate * 1.5);
+      noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuffer;
+  }
+
+  function envelope(ctx, at, dur, peak, attack) {
+    const gain = ctx.createGain();
+    const rise = Math.min(attack || 0.02, dur / 2);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(peak, at + rise);
+    gain.gain.setValueAtTime(peak, at + Math.max(rise, dur * 0.65));
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    return gain;
+  }
+
+  function filterFor(ctx, spec, at, dur) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = spec.type || 'bandpass';
+    filter.frequency.setValueAtTime(spec.freq || 900, at);
+    if (spec.endFreq) filter.frequency.exponentialRampToValueAtTime(spec.endFreq, at + dur);
+    filter.Q.value = spec.q == null ? 1 : spec.q;
+    return filter;
+  }
+
+  /* One pitched cry with optional pitch slide and vibrato. */
+  function cry(ctx, at, o) {
+    const dur = o.dur || 0.2;
+    const osc = ctx.createOscillator();
+    osc.type = o.type || 'sawtooth';
+    const f1 = o.f1 == null ? o.f0 : o.f1;
+    osc.frequency.setValueAtTime(o.f0, at);
+    if (f1 !== o.f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), at + dur * (o.slide || 1));
+    if (o.vibrato) {
+      const lfo = ctx.createOscillator();
+      const depth = ctx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.value = o.vibrato.rate || 18;
+      depth.gain.value = o.vibrato.depth || 10;
+      lfo.connect(depth);
+      depth.connect(osc.frequency);
+      lfo.start(at);
+      lfo.stop(at + dur + 0.04);
+    }
+    let tail = osc;
+    if (o.filter) {
+      const filter = filterFor(ctx, o.filter, at, dur);
+      osc.connect(filter);
+      tail = filter;
+    }
+    const gain = envelope(ctx, at, dur, o.gain || 0.045, o.attack);
+    tail.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + dur + 0.04);
+  }
+
+  /* A burst of shaped noise — breath, hiss, snort or rumble. */
+  function rush(ctx, at, o) {
+    const dur = o.dur || 0.2;
+    const src = ctx.createBufferSource();
+    src.buffer = getNoise(ctx);
+    src.loop = true;
+    const filter = filterFor(ctx, o.filter || { type: 'bandpass', freq: 1200, q: 0.8 }, at, dur);
+    const gain = envelope(ctx, at, dur, o.gain || 0.025, o.attack || 0.04);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(at, Math.random() * 0.4);
+    src.stop(at + dur + 0.04);
+  }
+
+  const VOICES = {
+    chicken(ctx, at) {
+      cry(ctx, at, { type: 'square', f0: 950, f1: 430, dur: 0.09, gain: 0.04, filter: { type: 'bandpass', freq: 1250, q: 1.1 } });
+      cry(ctx, at + 0.13, { type: 'square', f0: 1020, f1: 480, dur: 0.08, gain: 0.036, filter: { type: 'bandpass', freq: 1350, q: 1.1 } });
+      rush(ctx, at, { dur: 0.05, gain: 0.012, filter: { type: 'highpass', freq: 2400, q: 0.7 } });
+    },
+    duck(ctx, at) {
+      [0, 0.24].forEach((offset, i) => {
+        const f = i ? 285 : 310;
+        cry(ctx, at + offset, { type: 'sawtooth', f0: f, f1: f * 0.62, dur: 0.17, gain: 0.05, filter: { type: 'bandpass', freq: 850, q: 0.9 } });
+        rush(ctx, at + offset, { dur: 0.12, gain: 0.016, filter: { type: 'bandpass', freq: 1500, q: 0.6 } });
+      });
+    },
+    rabbit(ctx, at) {
+      cry(ctx, at, { type: 'sine', f0: 1500, f1: 980, dur: 0.07, gain: 0.022 });
+      cry(ctx, at + 0.12, { type: 'sine', f0: 1600, f1: 1050, dur: 0.06, gain: 0.02 });
+      rush(ctx, at + 0.03, { dur: 0.18, gain: 0.01, filter: { type: 'bandpass', freq: 2600, q: 1.2 } });
+    },
+    sheep(ctx, at) {
+      cry(ctx, at, { type: 'sawtooth', f0: 250, f1: 205, dur: 0.52, gain: 0.05, vibrato: { rate: 16, depth: 13 }, filter: { type: 'bandpass', freq: 760, q: 1.5 } });
+      rush(ctx, at, { dur: 0.45, gain: 0.012, filter: { type: 'bandpass', freq: 900, q: 0.7 } });
+    },
+    pig(ctx, at) {
+      [0, 0.18].forEach((offset) => {
+        cry(ctx, at + offset, { type: 'sawtooth', f0: 190, f1: 115, dur: 0.13, gain: 0.055, vibrato: { rate: 28, depth: 14 }, filter: { type: 'lowpass', freq: 900, q: 1 } });
+        rush(ctx, at + offset, { dur: 0.1, gain: 0.02, filter: { type: 'bandpass', freq: 620, q: 0.7 } });
+      });
+    },
+    cow(ctx, at) {
+      cry(ctx, at, { type: 'triangle', f0: 132, f1: 96, dur: 0.78, gain: 0.06, vibrato: { rate: 5, depth: 4 }, filter: { type: 'lowpass', freq: 520, q: 0.8 } });
+      cry(ctx, at + 0.02, { type: 'sine', f0: 264, f1: 190, dur: 0.74, gain: 0.022, filter: { type: 'lowpass', freq: 700, q: 0.7 } });
+      rush(ctx, at + 0.04, { dur: 0.5, gain: 0.012, filter: { type: 'lowpass', freq: 380, q: 0.7 } });
+    },
+    goat(ctx, at) {
+      cry(ctx, at, { type: 'sawtooth', f0: 390, f1: 285, dur: 0.46, gain: 0.048, vibrato: { rate: 24, depth: 26 }, filter: { type: 'bandpass', freq: 1050, q: 1.4 } });
+      rush(ctx, at, { dur: 0.3, gain: 0.01, filter: { type: 'highpass', freq: 1800, q: 0.7 } });
+    },
+    cobra(ctx, at) {
+      rush(ctx, at, { dur: 0.78, gain: 0.055, attack: 0.18, filter: { type: 'highpass', freq: 1900, endFreq: 3200, q: 0.6 } });
+      cry(ctx, at + 0.12, { type: 'sine', f0: 160, f1: 120, dur: 0.55, gain: 0.018, filter: { type: 'lowpass', freq: 300, q: 0.6 } });
+    },
+    trex(ctx, at) {
+      cry(ctx, at, { type: 'sawtooth', f0: 96, f1: 46, dur: 1.0, gain: 0.075, vibrato: { rate: 7, depth: 6 }, filter: { type: 'lowpass', freq: 340, endFreq: 180, q: 2.4 } });
+      cry(ctx, at, { type: 'sine', f0: 58, f1: 38, dur: 1.0, gain: 0.04 });
+      rush(ctx, at + 0.02, { dur: 0.85, gain: 0.03, attack: 0.08, filter: { type: 'lowpass', freq: 500, endFreq: 220, q: 1 } });
+    },
+    dragon(ctx, at) {
+      cry(ctx, at, { type: 'sawtooth', f0: 110, f1: 44, dur: 1.05, gain: 0.07, vibrato: { rate: 6, depth: 7 }, filter: { type: 'lowpass', freq: 420, endFreq: 200, q: 2 } });
+      rush(ctx, at + 0.04, { dur: 0.9, gain: 0.03, attack: 0.1, filter: { type: 'lowpass', freq: 900, endFreq: 300, q: 0.8 } });
+      cry(ctx, at + 0.35, { type: 'sine', f0: 320, f1: 980, dur: 0.5, gain: 0.024, filter: { type: 'bandpass', freq: 900, endFreq: 2400, q: 1.2 } });
+      [523, 659, 784].forEach((f, i) => cry(ctx, at + 0.62 + i * 0.09, { type: 'sine', f0: f, dur: 0.22, gain: 0.018 }));
+    }
+  };
+
+  function playAnimal(id, delay) {
+    const ctx = (typeof audio === 'function') ? audio() : null;
+    if (!ctx || !VOICES[id]) return false;
+    try { VOICES[id](ctx, ctx.currentTime + 0.02 + (delay || 0)); return true; }
+    catch (error) { return false; }
+  }
+
+  function soundHint() {
+    if (typeof soundIsOn === 'function' && soundIsOn()) return;
+    const hint = document.getElementById('farm-sound-hint');
+    if (!hint) return;
+    hint.hidden = false;
+    window.clearTimeout(hintTimer);
+    hintTimer = window.setTimeout(() => { hint.hidden = true; }, 2800);
+  }
+
+  function clearMedley() {
+    medleyTimers.forEach((timer) => window.clearTimeout(timer));
+    medleyTimers = [];
+  }
+
+  /* A little hop plus a speech bubble so a quiet device still gives feedback. */
+  function speak(element, id, delayMs) {
+    window.setTimeout(() => {
+      if (!element || !document.contains(element)) return;
+      const paddock = element.closest('.paddock');
+      const old = element.querySelector('.animal-speech');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      element.classList.remove('is-speaking');
+      void element.offsetWidth;
+      element.classList.add('is-speaking');
+      if (paddock) paddock.classList.add('is-talking');
+      const bubble = document.createElement('span');
+      bubble.className = 'animal-speech';
+      bubble.textContent = SOUND_WORDS[id] || 'Hi!';
+      element.appendChild(bubble);
+      window.setTimeout(() => {
+        element.classList.remove('is-speaking');
+        if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+        if (paddock && !paddock.querySelector('.animal-speech')) paddock.classList.remove('is-talking');
+      }, 900);
+    }, delayMs || 0);
+  }
+
+  function hearFarm() {
+    const state = readState();
+    const ids = ANIMALS.filter((a) => (state.animals[a.id] || 0) > 0).map((a) => a.id);
+    const hint = document.getElementById('farm-sound-hint');
+    if (!ids.length) {
+      if (hint) {
+        hint.textContent = 'Hatch an egg first — then your animals will have something to say.';
+        hint.hidden = false;
+        window.clearTimeout(hintTimer);
+        hintTimer = window.setTimeout(() => { hint.hidden = true; hint.textContent = SOUND_OFF_TEXT; }, 2600);
+      }
+      return;
+    }
+    soundHint();
+    clearMedley();
+    const gap = 0.62;
+    ids.forEach((id, i) => {
+      const delay = i * gap;
+      playAnimal(id, delay);
+      const element = document.querySelector('.paddock-animal[data-animal-sound="' + id + '"]');
+      if (element) medleyTimers.push(window.setTimeout(() => speak(element, id, 0), delay * 1000));
+    });
+    const button = document.querySelector('[data-hear-farm]');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Listening…';
+      medleyTimers.push(window.setTimeout(() => {
+        if (!document.contains(button)) return;
+        button.disabled = false;
+        button.textContent = 'Hear the farm';
+      }, (ids.length * gap + 0.3) * 1000));
+    }
+  }
+
+  /* Stable per-animal wander parameters: a hash of species + index, so a
+     cloud sync re-render never makes the whole herd jump to new positions. */
+  function roamVars(id, index) {
+    let seed = 0;
+    const key = id + '|' + index;
+    for (let k = 0; k < key.length; k += 1) seed = (seed * 31 + key.charCodeAt(k)) >>> 0;
+    const rand = (min, max) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return min + (seed / 4294967296) * (max - min);
+    };
+    const dur = rand(8, 14).toFixed(2);
+    const delay = (-rand(0, 12)).toFixed(2);
+    const bob = rand(1.8, 3.2).toFixed(2);
+    const bobDelay = (-rand(0, 3)).toFixed(2);
+    const dx = Math.round(rand(4, 10));
+    const dx2 = -Math.round(rand(4, 10));
+    const dx3 = Math.round(rand(2, 7));
+    const dy = -Math.round(rand(2, 6));
+    const dy2 = -Math.round(rand(0, 4));
+    const size = index % 2 ? 0.88 : 1;
+    return `--roam:${dur}s;--roam-delay:${delay}s;--bob:${bob}s;--bob-delay:${bobDelay}s;--dx:${dx}px;--dy:${dy}px;--dx2:${dx2}px;--dy2:${dy2}px;--dx3:${dx3}px;--size:${size}`;
+  }
+
   /* ---------- Home page entry card ---------- */
 
   function farmEntryHtml() {
@@ -370,12 +617,19 @@
 
   /* ---------- Farm view ---------- */
 
+  const HERD_LAYOUT = { 1: [50], 2: [32, 68], 3: [22, 50, 78], 4: [16, 38, 62, 84] };
+  const HERD_DEPTH = [10, 14, 8, 12];
+
   function paddockHtml(animal, index, state) {
     const count = state.animals[animal.id] || 0;
     const shown = Math.min(count, 4);
     let herd = '';
     if (count) {
-      herd = Array.from({ length: shown }, (_, i) => `<span class="paddock-animal" style="--i:${i}">${animalSvg(animal.id, 'animal-svg--small')}</span>`).join('');
+      const positions = HERD_LAYOUT[shown] || HERD_LAYOUT[4];
+      herd = Array.from({ length: shown }, (_, i) => {
+        const label = `Hear the ${esc(animal.name)}`;
+        return `<button class="paddock-animal" type="button" data-animal-sound="${animal.id}" aria-label="${label}" title="${label} — ${esc(SOUND_WORDS[animal.id])}" style="--x:${positions[i]}%;--y:${HERD_DEPTH[i]}px;${roamVars(animal.id, i)}"><span class="animal-inner">${animalSvg(animal.id)}</span></button>`;
+      }).join('');
       if (count > shown) herd += `<span class="paddock-more">+${count - shown}</span>`;
     } else {
       herd = '<span class="paddock-unknown" aria-hidden="true">?</span>';
@@ -403,6 +657,7 @@
   function renderFarm() {
     const root = appRoot();
     if (!root) return;
+    clearMedley();
     const { state, total, species, balance } = stats();
     const last = state.lastHatch && ANIMAL_BY_ID[state.lastHatch.id];
 
@@ -412,7 +667,7 @@
         <div class="farm-hero-copy">
           <span class="eyebrow">Ten paddocks · ten species</span>
           <h2>My farm</h2>
-          <p>Every animal you hatch lives here. Fill all ten paddocks to complete your collection.</p>
+          <p>Every animal you hatch lives here and wanders around its field. Tap an animal to hear it, or play the whole farm chorus.</p>
         </div>
         <div class="balance-card balance-card--farm">
           <span class="balance-label">Collection</span>
@@ -428,8 +683,10 @@
       </section>` : ''}
       <div class="farm-toolbar">
         <button class="primary-button" data-open-shop type="button">Visit the egg shop</button>
+        <button class="secondary-button" data-hear-farm type="button">Hear the farm</button>
         <button class="secondary-button" data-back-practice type="button">Earn more points</button>
       </div>
+      <p class="farm-sound-hint" id="farm-sound-hint" role="status" hidden>${esc(SOUND_OFF_TEXT)}</p>
       <section class="paddock-grid" aria-label="Your ten animal paddocks">${ANIMALS.map((a, i) => paddockHtml(a, i, state)).join('')}</section>
     </div>`;
   }
@@ -485,6 +742,7 @@
         } else {
           chime();
         }
+        playAnimal(hatch.animal.id, 0.2);
         renderHatch();
       }, 340);
       return;
@@ -504,7 +762,7 @@
         <span class="eyebrow">${revealed ? 'A new arrival' : 'Fresh from the shop'}</span>
         <h2>${revealed ? esc(animal.name) : esc(egg.name)}</h2>
         <div class="hatch-stage ${revealed ? 'is-revealed' : ''}">
-          ${revealed ? animalSvg(animal.id, 'animal-svg--hatch') : eggSvg(egg.id, false)}
+          ${revealed ? `<div class="hatch-animal">${animalSvg(animal.id, 'animal-svg--hatch')}</div>` : eggSvg(egg.id, false)}
         </div>
         ${revealed
           ? `<p class="hatch-text">${wasNew ? `<strong class="hatch-new">New species!</strong> ` : ''}${esc(animal.blurb)} ${wasNew ? '' : `You now have ${(readState().animals[animal.id] || 0)} ${esc(animal.name)}s.`}</p>`
@@ -528,6 +786,20 @@
     document.body.appendChild(hatchOverlay);
     renderHatch();
   }
+
+  /* Delegated so the buttons survive every re-render and cloud sync. */
+  document.addEventListener('click', (event) => {
+    const animal = event.target.closest('[data-animal-sound]');
+    if (animal) {
+      const id = animal.dataset.animalSound;
+      if (!ANIMAL_BY_ID[id]) return;
+      playAnimal(id, 0);
+      speak(animal, id, 0);
+      soundHint();
+      return;
+    }
+    if (event.target.closest('[data-hear-farm]')) hearFarm();
+  });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && hatchOverlay) { closeHatch(); refreshIfOpen(); }
@@ -557,6 +829,11 @@
     renderShop,
     renderFarm,
     buyEgg,
-    refreshIfOpen
+    refreshIfOpen,
+    playAnimal,
+    hearFarm,
+    SOUND_WORDS,
+    VOICES,
+    roamVars
   };
 })();
