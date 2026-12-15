@@ -1,8 +1,8 @@
-/* Student accounts: optional one-tap sign-in plus cloud progress sync.
+/* Student accounts: optional sign-in plus cloud progress sync.
    Plain HTML project, so the SDK is loaded from its CDN global build.
-   This app never asks for an email, a one-time code or a password: the only
-   login method is the WorkBuddy account OAuth flow. The cloud auth provider
-   has no username registration, so no local/mock identity is created. */
+   Two ways in: one-tap WorkBuddy OAuth, or an email one-time code.
+   Both are optional — guest practice always works. No passwords are ever
+   collected, stored or sent. */
 (function () {
   'use strict';
 
@@ -28,6 +28,7 @@
   let busy = false;
   let message = '';
   let messageKind = 'info';
+  let pendingOtp = null;
   let taskChain = Promise.resolve();
 
   /* Run cloud writes one at a time so two devices or a quick double-click never race. */
@@ -275,16 +276,18 @@
 
   /* ---------- Account UI ---------- */
 
-  /* WorkBuddy OAuth supplies an optional display name. Never invent an email. */
+  /* OAuth supplies an optional display name; email sign-in supplies an address. */
   function userLabel() {
     const user = session && session.user ? session.user : {};
-    return (user.name || '').trim() || 'Student';
+    return ((user.name || user.email || 'Student') + '').trim() || 'Student';
   }
 
   function accountInitials() {
-    const name = userLabel();
-    if (name === 'Student') return '★';
-    return name.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
+    const user = session && session.user ? session.user : {};
+    const name = (user.name || '').trim();
+    if (name) return name.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
+    const email = (user.email || '').trim();
+    return email ? email.charAt(0).toUpperCase() : '★';
   }
 
   /* Tiny inline icons keep the sheet self-contained — no icon font or extra request. */
@@ -294,6 +297,8 @@
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.5"/></svg>',
     cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1 .5 7"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg>',
     sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6-4.6-1.9 4.6-1.9z"/><path d="m18.5 15.5.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></svg>',
     arrow: '→'
   };
 
@@ -317,7 +322,7 @@
     return `<ul class="account-perks">
       <li class="account-perk">${ICONS.device}<span>Any device</span></li>
       <li class="account-perk">${ICONS.star}<span>Points &amp; rank</span></li>
-      <li class="account-perk">${ICONS.check}<span>No email</span></li>
+      <li class="account-perk">${ICONS.check}<span>No password</span></li>
     </ul>`;
   }
 
@@ -355,7 +360,7 @@
         <span class="account-notice-icon" aria-hidden="true">i</span>
         <div>
           <strong>Sign in on the official site</strong>
-          <p>One-tap sign-in works on our official link. Practice still works here — your progress just stays on this device.</p>
+          <p>Sign-in works on our official link. Practice still works here — your progress just stays on this device.</p>
           <a class="account-notice-link" href="${esc(OFFICIAL_ORIGIN + '/')}">Open the official site ${ICONS.arrow}</a>
         </div>
       </div>`;
@@ -391,7 +396,7 @@
       <div class="account-content">
         <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>Student account</span>
         <h2 id="account-title">Keep your progress</h2>
-        <p class="account-lead">One tap signs you in. <strong>No email, no codes, no passwords.</strong> Your scores, points and rank then follow you to every device.</p>
+        <p class="account-lead">Sign in to keep your scores, points and rank on every device. <strong>One tap or an email code</strong> — no password needed.</p>
         ${perksHtml()}
         ${notice}
         ${official ? `<button class="account-provider account-provider-primary" id="workbuddy-login" type="button">
@@ -399,10 +404,30 @@
             <span class="account-provider-text">Continue with WorkBuddy</span>
             <span class="account-provider-arrow" aria-hidden="true">${ICONS.arrow}</span>
           </button>
-          <p class="account-onetap">Uses your WorkBuddy account — one tap, nothing to type or remember.</p>` : ''}
+          <p class="account-onetap">Fastest option — one tap, nothing to type.</p>
+          <div class="account-divider"><span>or use your email (optional)</span></div>
+          <p class="account-email-note">We email a one-time code — no password needed.</p>
+          <form id="account-email-form" novalidate>
+            <div class="account-field">
+              <label class="account-field-label" for="account-email">Email address</label>
+              <div class="account-field-row">
+                <span class="account-field-icon" aria-hidden="true">${ICONS.mail}</span>
+                <input class="account-input" id="account-email" type="email" autocomplete="email" placeholder="you@example.com" spellcheck="false">
+                <button class="account-inline-button" id="account-send-code" type="button">Send code</button>
+              </div>
+            </div>
+            <div class="account-field">
+              <label class="account-field-label" for="account-code">Code from your email</label>
+              <div class="account-field-row">
+                <span class="account-field-icon" aria-hidden="true">${ICONS.key}</span>
+                <input class="account-input account-code-input" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code" spellcheck="false">
+              </div>
+            </div>
+            <button class="account-submit" id="account-verify" type="submit"><span>Sign in with email</span><span aria-hidden="true">${ICONS.arrow}</span></button>
+          </form>` : ''}
         ${messageHtml()}
         <div class="account-footer">
-          <span class="account-guest">No account needed — progress stays on this browser.</span>
+          <span class="account-guest">No account needed.</span>
           <button class="account-later" id="account-close-bottom" type="button">Maybe later</button>
         </div>
       </div>`;
@@ -422,7 +447,7 @@
 
   function setBusy(value) {
     busy = value;
-    ['workbuddy-login', 'account-sync-now', 'account-sign-out'].forEach((id) => {
+    ['workbuddy-login', 'account-send-code', 'account-verify', 'account-sync-now', 'account-sign-out'].forEach((id) => {
       const button = document.getElementById(id);
       if (button) button.disabled = value;
     });
@@ -486,6 +511,48 @@
     location.assign(data.url);
   }
 
+  async function sendCode() {
+    if (!cloud) return;
+    const input = document.getElementById('account-email');
+    const email = (input && input.value ? input.value : '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMessage('Please enter a valid email address.', 'error'); return; }
+    setBusy(true);
+    setMessage('Sending a code…');
+    const { data, error } = await cloud.auth.sendOtp({ email });
+    setBusy(false);
+    if (error) { setMessage(friendly(error), 'error'); return; }
+    pendingOtp = { email, verificationId: data.verificationId, isExistingUser: data.isExistingUser };
+    setMessage(`Code sent to ${email}. Enter it below to sign in.`, 'success');
+    const code = document.getElementById('account-code');
+    if (code) code.focus();
+  }
+
+  async function verifyCode() {
+    if (!cloud) return;
+    const emailInput = document.getElementById('account-email');
+    const codeInput = document.getElementById('account-code');
+    const email = (emailInput && emailInput.value ? emailInput.value : '').trim();
+    const token = (codeInput && codeInput.value ? codeInput.value : '').trim();
+    if (!pendingOtp) { setMessage('Get a code for your email first.', 'error'); return; }
+    if (pendingOtp.email !== email) { setMessage('The email changed — please get a new code.', 'error'); return; }
+    if (!token) { setMessage('Enter the code from your email.', 'error'); return; }
+    setBusy(true);
+    setMessage('Checking your code…');
+    /* Reuse the saved challenge: never send a new code in the submit handler. */
+    const { error } = await cloud.auth.verifyOtp({
+      email: pendingOtp.email,
+      verificationId: pendingOtp.verificationId,
+      isExistingUser: pendingOtp.isExistingUser,
+      token
+    });
+    setBusy(false);
+    if (error) { setMessage(friendly(error), 'error'); return; }
+    pendingOtp = null;
+    message = '';
+    closeModal();
+    if (codeInput) codeInput.value = '';
+  }
+
   async function signOut() {
     if (!cloud) return;
     setBusy(true);
@@ -532,12 +599,28 @@
       if (target.closest('#account-button') || target.closest('[data-account-open]')) { openModal(); return; }
       if (target.closest('#account-close') || target.closest('#account-close-bottom')) { closeModal(); return; }
       if (target.closest('#workbuddy-login')) { workbuddyLogin(); return; }
+      if (target.closest('#account-send-code')) { sendCode(); return; }
       if (target.closest('#account-sync-now')) { api.refresh(); return; }
       if (target.closest('#account-sign-out')) { signOut(); return; }
     });
 
+    document.addEventListener('submit', (event) => {
+      if (event.target && event.target.id === 'account-email-form') {
+        event.preventDefault();
+        verifyCode();
+      }
+    });
+
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && overlay && !overlay.hidden) closeModal();
+      if (event.key === 'Enter' && event.target && event.target.id === 'account-email') {
+        event.preventDefault();
+        sendCode();
+      }
+      if (event.key === 'Enter' && event.target && event.target.id === 'account-code') {
+        event.preventDefault();
+        verifyCode();
+      }
     });
   }
 
