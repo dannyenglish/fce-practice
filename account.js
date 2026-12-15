@@ -25,6 +25,7 @@
   let overlay = null;
   let busy = false;
   let message = '';
+  let messageKind = 'info';
   let taskChain = Promise.resolve();
 
   /* Run cloud writes one at a time so two devices or a quick double-click never race. */
@@ -265,6 +266,57 @@
     return user.name || user.email || 'Student';
   }
 
+  function accountInitials() {
+    const user = session && session.user ? session.user : {};
+    const name = (user.name || '').trim();
+    if (name) return name.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
+    const email = (user.email || '').trim();
+    return email ? email.charAt(0).toUpperCase() : '★';
+  }
+
+  /* Tiny inline icons keep the sheet self-contained — no icon font or extra request. */
+  const ICONS = {
+    device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.3 2.9 7.5 7 9 4.1-1.5 7-4.7 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1 .5 7"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6-4.6-1.9 4.6-1.9z"/><path d="m18.5 15.5.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>',
+    arrow: '→'
+  };
+
+  function coverHtml(avatarLabel) {
+    return `<div class="account-cover" aria-hidden="true">
+      <span class="account-cover-blob account-cover-blob-a"></span>
+      <span class="account-cover-blob account-cover-blob-b"></span>
+      <span class="account-cover-spark account-cover-spark-a">✦</span>
+      <span class="account-cover-spark account-cover-spark-b">✧</span>
+      <span class="account-cover-spark account-cover-spark-c">✦</span>
+      <div class="account-avatar">
+        <span class="account-avatar-ring"></span>
+        ${avatarLabel
+          ? `<span class="account-avatar-initials">${esc(avatarLabel)}</span>`
+          : `<span class="account-avatar-icon">${ICONS.sparkle}</span>`}
+      </div>
+    </div>`;
+  }
+
+  function perksHtml() {
+    return `<ul class="account-perks">
+      <li class="account-perk">${ICONS.device}<span>Any device</span></li>
+      <li class="account-perk">${ICONS.star}<span>Points &amp; rank</span></li>
+      <li class="account-perk">${ICONS.shield}<span>Private &amp; safe</span></li>
+    </ul>`;
+  }
+
+  function messageHtml() {
+    return `<div class="account-message${message ? ' is-visible' : ''} account-message-${messageKind}" id="account-message" role="status" aria-live="polite">
+      <span class="account-message-icon" aria-hidden="true">✦</span>
+      <span class="account-message-text" id="account-message-text">${esc(message)}</span>
+    </div>`;
+  }
+
   function updateHeader() {
     const button = document.getElementById('account-button');
     if (!button) return;
@@ -288,52 +340,91 @@
     const body = document.getElementById('account-body');
     if (!body) return;
     const official = onOfficialOrigin();
-    const notice = official ? '' : `<div class="account-notice">Student sign-in works on the official site. <a href="${esc(OFFICIAL_ORIGIN + '/')}">Open it here</a> to sign in and keep your progress.</div>`;
-    const messageHtml = message ? `<p class="account-message" id="account-message" role="status">${esc(message)}</p>` : '<p class="account-message" id="account-message" role="status"></p>';
+    const notice = official ? '' : `<div class="account-notice">
+        <span class="account-notice-icon" aria-hidden="true">i</span>
+        <div>
+          <strong>Sign in on the official site</strong>
+          <p>Student accounts work on our official link. Practice still works here — your progress just stays on this device.</p>
+          <a class="account-notice-link" href="${esc(OFFICIAL_ORIGIN + '/')}">Open the official site ${ICONS.arrow}</a>
+        </div>
+      </div>`;
 
     if (session) {
       const user = session.user || {};
       const named = user.name || user.email;
+      const firstName = (user.name || '').trim().split(/\s+/)[0];
       body.innerHTML = `
-        <span class="account-eyebrow">Student account</span>
-        <h2 id="account-title">Your progress</h2>
-        <p class="account-lead">${named ? `Signed in as <strong>${esc(named)}</strong>.` : 'You are signed in.'} Your scores, points and rank follow you to any device you sign in on.</p>
-        <div class="account-state"><span class="account-state-icon" aria-hidden="true">☁</span><span id="account-sync-status" class="account-sync ${syncState}">${esc(syncText)}</span></div>
-        <div class="account-actions">
-          <button class="primary-button" id="account-sync-now" type="button">Sync now</button>
-          <button class="secondary-button" id="account-sign-out" type="button">Sign out</button>
-        </div>
-        <p class="account-fine">Signing out keeps the progress on this device; it stops syncing until you sign in again.</p>
-        ${messageHtml}
-        <button class="account-later" id="account-close-bottom" type="button">Back to practice</button>`;
+        ${coverHtml(accountInitials())}
+        <div class="account-content">
+          <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>Student account</span>
+          <h2 id="account-title">${firstName ? `Welcome back, ${esc(firstName)}` : 'Your progress'}</h2>
+          <p class="account-lead">${named ? `Signed in as <strong>${esc(named)}</strong>.` : 'You are signed in.'} Your scores, points and rank follow you to any device you sign in on.</p>
+          <div class="account-state">
+            <span class="account-state-icon" aria-hidden="true">${ICONS.cloud}</span>
+            <span id="account-sync-status" class="account-sync ${syncState}">${esc(syncText)}</span>
+            <span class="account-state-dot ${syncState}" aria-hidden="true"></span>
+          </div>
+          <div class="account-actions">
+            <button class="primary-button" id="account-sync-now" type="button">Sync now</button>
+            <button class="secondary-button" id="account-sign-out" type="button">Sign out</button>
+          </div>
+          <p class="account-fine">Signing out keeps the progress on this device; it stops syncing until you sign in again.</p>
+          ${messageHtml()}
+          <div class="account-footer"><span class="account-guest">Your progress is safe with us.</span><button class="account-later" id="account-close-bottom" type="button">Back to practice</button></div>
+        </div>`;
       return;
     }
 
     body.innerHTML = `
-      <span class="account-eyebrow">Student account</span>
-      <h2 id="account-title">Save your progress</h2>
-      <p class="account-lead">Sign in to keep your scores, points and rank on any device. You can also keep practising without an account — your progress then stays on this browser.</p>
-      ${notice}
-      ${official ? `<div class="account-actions">
-        <button class="primary-button" id="workbuddy-login" type="button">Sign in with WorkBuddy</button>
-      </div>
-      <div class="account-divider"><span>or use your email</span></div>
-      <form id="account-email-form" novalidate>
-        <label class="account-field-label" for="account-email">Email address</label>
-        <input class="account-input" id="account-email" type="email" autocomplete="email" placeholder="you@example.com">
-        <button class="secondary-button account-wide" id="account-send-code" type="button">Send code</button>
-        <label class="account-field-label" for="account-code">Code from your email</label>
-        <input class="account-input" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code">
-        <button class="primary-button account-wide" id="account-verify" type="submit">Sign in</button>
-      </form>` : ''}
-      ${messageHtml}
-      <button class="account-later" id="account-close-bottom" type="button">Maybe later</button>`;
+      ${coverHtml(null)}
+      <div class="account-content">
+        <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>Student account</span>
+        <h2 id="account-title">Keep your progress</h2>
+        <p class="account-lead">Sign in once and your scores, points and rank follow you to every device you use.</p>
+        ${perksHtml()}
+        ${notice}
+        ${official ? `<button class="account-provider" id="workbuddy-login" type="button">
+            <span class="account-provider-mark" aria-hidden="true">${ICONS.sparkle}</span>
+            <span class="account-provider-text">Continue with WorkBuddy</span>
+            <span class="account-provider-arrow" aria-hidden="true">${ICONS.arrow}</span>
+          </button>
+          <div class="account-divider"><span>or sign in with email</span></div>
+          <form id="account-email-form" novalidate>
+            <div class="account-field">
+              <label class="account-field-label" for="account-email">Email address</label>
+              <div class="account-field-row">
+                <span class="account-field-icon" aria-hidden="true">${ICONS.mail}</span>
+                <input class="account-input" id="account-email" type="email" autocomplete="email" placeholder="you@example.com" spellcheck="false">
+                <button class="account-inline-button" id="account-send-code" type="button">Send code</button>
+              </div>
+            </div>
+            <div class="account-field">
+              <label class="account-field-label" for="account-code">Code from your email</label>
+              <div class="account-field-row">
+                <span class="account-field-icon" aria-hidden="true">${ICONS.key}</span>
+                <input class="account-input account-code-input" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code" spellcheck="false">
+              </div>
+            </div>
+            <button class="account-submit" id="account-verify" type="submit"><span>Sign in &amp; sync progress</span><span aria-hidden="true">${ICONS.arrow}</span></button>
+          </form>` : ''}
+        ${messageHtml()}
+        <div class="account-footer">
+          <span class="account-guest">No account needed — progress stays on this browser.</span>
+          <button class="account-later" id="account-close-bottom" type="button">Maybe later</button>
+        </div>
+      </div>`;
   }
 
-  function setMessage(text) {
+  function setMessage(text, kind) {
     message = text || '';
-    const element = document.getElementById('account-message');
-    if (element) element.textContent = message;
+    messageKind = kind || 'info';
+    const box = document.getElementById('account-message');
+    const target = document.getElementById('account-message-text');
+    if (target) target.textContent = message;
+    if (box) {
+      box.className = `account-message${message ? ' is-visible' : ''} account-message-${messageKind}`;
+      box.setAttribute('aria-live', 'polite');
+    }
   }
 
   function setBusy(value) {
@@ -347,15 +438,22 @@
   function openModal() {
     if (!overlay) return;
     message = '';
+    messageKind = 'info';
     renderModal();
     overlay.hidden = false;
     document.body.classList.add('account-open');
-    const first = document.getElementById('account-email') || document.getElementById('workbuddy-login');
+    void overlay.offsetWidth; /* commit the hidden state before the entrance transition */
+    overlay.classList.add('is-open');
+    const first = document.getElementById('account-email')
+      || document.getElementById('workbuddy-login')
+      || document.getElementById('account-sync-now')
+      || document.getElementById('account-close');
     if (first) first.focus();
   }
 
   function closeModal() {
     if (!overlay) return;
+    overlay.classList.remove('is-open');
     overlay.hidden = true;
     document.body.classList.remove('account-open');
   }
@@ -366,8 +464,8 @@
     overlay.id = 'account-overlay';
     overlay.hidden = true;
     overlay.innerHTML = `<div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
-      <button class="account-close" id="account-close" type="button" aria-label="Close">×</button>
-      <div id="account-body"></div>
+      <button class="account-close" id="account-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="account-body" id="account-body"></div>
     </div>`;
     document.body.appendChild(overlay);
     overlay.addEventListener('click', (event) => {
@@ -390,7 +488,7 @@
     });
     if (error) {
       setBusy(false);
-      setMessage(friendly(error));
+      setMessage(friendly(error), 'error');
       return;
     }
     location.assign(data.url);
@@ -400,14 +498,14 @@
     if (!cloud) return;
     const input = document.getElementById('account-email');
     const email = (input && input.value ? input.value : '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMessage('Please enter a valid email address.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMessage('Please enter a valid email address.', 'error'); return; }
     setBusy(true);
     setMessage('Sending a code…');
     const { data, error } = await cloud.auth.sendOtp({ email });
     setBusy(false);
-    if (error) { setMessage(friendly(error)); return; }
+    if (error) { setMessage(friendly(error), 'error'); return; }
     pendingOtp = { email, verificationId: data.verificationId, isExistingUser: data.isExistingUser };
-    setMessage(`Code sent to ${email}. Enter it below to sign in.`);
+    setMessage(`Code sent to ${email}. Enter it below to sign in.`, 'success');
     const code = document.getElementById('account-code');
     if (code) code.focus();
   }
@@ -418,9 +516,9 @@
     const codeInput = document.getElementById('account-code');
     const email = (emailInput && emailInput.value ? emailInput.value : '').trim();
     const token = (codeInput && codeInput.value ? codeInput.value : '').trim();
-    if (!pendingOtp) { setMessage('Get a code for your email first.'); return; }
-    if (pendingOtp.email !== email) { setMessage('The email changed — please get a new code.'); return; }
-    if (!token) { setMessage('Enter the code from your email.'); return; }
+    if (!pendingOtp) { setMessage('Get a code for your email first.', 'error'); return; }
+    if (pendingOtp.email !== email) { setMessage('The email changed — please get a new code.', 'error'); return; }
+    if (!token) { setMessage('Enter the code from your email.', 'error'); return; }
     setBusy(true);
     setMessage('Checking your code…');
     /* Reuse the saved challenge: never send a new code in the submit handler. */
@@ -431,7 +529,7 @@
       token
     });
     setBusy(false);
-    if (error) { setMessage(friendly(error)); return; }
+    if (error) { setMessage(friendly(error), 'error'); return; }
     pendingOtp = null;
     message = '';
     closeModal();
@@ -443,7 +541,7 @@
     setBusy(true);
     const { error } = await cloud.auth.signOut();
     setBusy(false);
-    if (error) { setMessage(friendly(error)); return; }
+    if (error) { setMessage(friendly(error), 'error'); return; }
     session = null;
     clearTimeout(pushTimer);
     pendingKeys = [];
@@ -460,7 +558,7 @@
       const provider = url.searchParams.get('provider');
       if (provider === 'workbuddy' && typeof cloud.auth.handleWorkBuddyCallback === 'function') {
         const { data: callbackSession, error } = await cloud.auth.handleWorkBuddyCallback();
-        if (error) { message = friendly(error); return; }
+        if (error) { message = friendly(error); messageKind = 'error'; return; }
         if (callbackSession) {
           session = callbackSession;
           ['code', 'state', 'provider'].forEach((key) => url.searchParams.delete(key));
@@ -468,6 +566,7 @@
         }
       } else if (provider && provider !== 'workbuddy') {
         message = 'That sign-in method is not available here. Please try again.';
+        messageKind = 'error';
       }
     }
     const { data, error } = await cloud.auth.getSession();
@@ -497,6 +596,10 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && overlay && !overlay.hidden) closeModal();
+      if (event.key === 'Enter' && event.target && event.target.id === 'account-email') {
+        event.preventDefault();
+        sendCode();
+      }
       if (event.key === 'Enter' && event.target && event.target.id === 'account-code') {
         event.preventDefault();
         verifyCode();

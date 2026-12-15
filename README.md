@@ -31,7 +31,7 @@ Then open <http://localhost:8000>.
 
 The site is designed for GitHub Pages. Push the contents of this directory to a repository, then enable Pages from **Settings → Pages → Deploy from a branch → main / root**. An empty `.nojekyll` file is included so GitHub serves the raw assets.
 
-Local CSS and JavaScript files are loaded with a `?v=7` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+Local CSS and JavaScript files are loaded with a `?v=8` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
 
 **Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides the sign-in form and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
 
@@ -44,7 +44,9 @@ Local CSS and JavaScript files are loaded with a `?v=7` query string so browsers
 - The **Reset progress** button calls `ExamAccount.afterReset(scopeKey)`, which deletes only that level/version row from the cloud; points are kept.
 - The results hero says "saved to your account" instead of "on this device" when signed in.
 
-**Sign-in methods:** `Sign in with WorkBuddy` (OAuth through the platform relay, returning to the site root and preserving query parameters such as `sharecode`), or an email one-time code (`sendOtp` → `verifyOtp`; the challenge is kept across retries and a new code is only sent from the Send code button). No passwords are stored.
+**Sign-in dialog:** a themed account sheet with a gradient cover and avatar, three benefit chips, a provider button, icon-prefixed email and code fields, and inline status messages (info / error / success). It adapts to day and night mode, animates in with a fade and lift (disabled under `prefers-reduced-motion`), and fits without scrolling at 390px and 1200px widths. The signed-in state shows the student's initials and a live sync-status dot.
+
+**Sign-in methods:** `Continue with WorkBuddy` (OAuth through the platform relay, returning to the site root and preserving query parameters such as `sharecode`), or an email one-time code (`sendOtp` → `verifyOtp`; the challenge is kept across retries and a new code is only sent from the Send code button). Enter in the email field sends the code; Enter in the code field signs in. No passwords are stored.
 
 **Data model:** one table, `student_progress`, in the app's cloud database:
 
