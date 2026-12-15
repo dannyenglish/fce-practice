@@ -7,7 +7,7 @@ A free, static practice site for **A2 Flyers (FLYERS)**, **A2 Key (KEY)**, **B1 
 - An exam-level switch on the home screen: **FLYERS · A2 Flyers**, **KEY · A2 Key**, **PET · B1 Preliminary** or **FCE · B2 First**. The header and intro change with the selected level.
 - Five complete versions of each level (820 questions in total). FCE covers all eight parts of Reading & Use of English; PET covers six reading parts; KEY covers the five auto-markable reading parts of A2 Key; FLYERS follows the real A2 Flyers Reading and Writing task types in its six auto-markable parts: word-to-definition matching (10), dialogue completion (5), word-box gaps (6), a three-option cloze (10), story sentence completion (7) and a diary with one-word gaps (5).
 - Flyers word-bank parts need no typing: drag a word chip onto a line, or tap a word and then tap the line. Native drag-and-drop works with a mouse and pointer dragging works on touch screens; chips and lines are also keyboard-accessible. A word can only be used once — placing it again moves it — and the × on a line removes it. Used words are dimmed, selected words are highlighted, and the help text updates as students work.
-- A calm, non-punitive points system: 10 points for every correct answer that beats your best score on a part, plus 25 once for a perfect part. Wrong answers never cost points and replaying a part at the same score cannot farm points. The lifetime total (stored globally under `exam-practice-points-v1`), a gentle rank ladder from "First steps" to "Grand wizard" and progress to the next rank are shown in the header, on the home screen and on the results page, alongside the points earned in that attempt.
+- A calm, non-punitive points system: 10 points for every correct answer that beats your best score on a part, plus 25 once for a perfect part. Wrong answers never cost points and replaying a part at the same score cannot farm points. The **lifetime earned total** (stored globally under `exam-practice-points-v1`) drives a gentle rank ladder from "First steps" to "Grand wizard"; it never goes down. The header chip and the shop show the **spendable balance** (earned total minus points spent on eggs), so ranks and the reward currency stay separate.
 - Progress is tracked separately for each level and each version.
 - Instant marking with a short explanation for every answer.
 - A **Quick review** at the end of each exercise that lists **only the questions the student got wrong** (with their answer, the correct answer and the explanation), plus a celebration panel when nothing was missed. **Full walkthrough** still shows every answer and explanation in context.
@@ -16,8 +16,30 @@ A free, static practice site for **A2 Flyers (FLYERS)**, **A2 Key (KEY)**, **B1 
 - Soft sound effects for button presses, answer selection and marked answers (a high tone for correct answers, a low tone for wrong ones, plus a chime for a perfect score). Sounds are generated with Web Audio, so there are no audio files to load. The speaker button in the header mutes them and remembers the choice.
 - Best scores, attempt counts and an overall average saved in the browser with `localStorage`.
 - Two themes: the original "magic exam world" night mode (starry deep-space background, glowing accents) and a calm day mode using warm off-white, pale sage and muted sky blue with dark charcoal text. The toggle is in the header and its choice is remembered; day mode is the default for new visitors. Both themes are responsive and support reduced motion. Day-mode text and feedback colours were checked against WCAG AA contrast (body text 7:1 or better).
-- Optional student accounts: **Sign in** offers one tap with a WorkBuddy account, an email one-time code (first visit), or a **password** so returning students never need a code. Signed-in students get a **profile page** to choose a display name and set or reset their password. Progress, points and the profile are saved to the cloud and restored on any device; signed-out students keep working locally with no account. See [Student accounts](#student-accounts).
+- An **egg shop** and a **farm** where points become collectable animals. Four eggs, ten species, ten paddocks — see [Egg shop & farm](#egg-shop--farm).
+- Optional student accounts: **Sign in** offers one tap with a WorkBuddy account, an email one-time code (first visit), or a **password** so returning students never need a code. Signed-in students get a **profile page** to choose a display name and set or reset their password. Progress, points, the profile and the farm are saved to the cloud and restored on any device; signed-out students keep working locally with no account. See [Student accounts](#student-accounts).
 - No build step and no framework: plain HTML, CSS and JavaScript. The only external runtime dependency is the WorkBuddy cloud SDK loaded from its CDN for sign-in.
+
+## Egg shop & farm
+
+`farm.js` adds two screens, reachable from the header (**Egg shop** / **My farm**), a home-page card, the rank panel and the results page. Everything is inline SVG and CSS — no image files, no extra requests.
+
+**Ten species, ten paddocks.** The farm page shows one numbered section per animal, with the animals you own standing on a little grass scene, a rarity chip, a count and the egg that produces it. Empty paddocks show a dashed placeholder and the egg/price that will fill them. A collection tracker counts how many of the ten species you have discovered, and a "Newest arrival" card shows the last hatch.
+
+**Four eggs on sale:**
+
+| egg | price | rarity | what hatches |
+|---|---|---|---|
+| Surprise egg | 500 | Common | one of seven common animals, picked at random |
+| Cobra egg | 1,000 | Rare | always a Cobra |
+| T-Rex egg | 3,000 | Epic | always a T-Rex |
+| Dragon egg | 6,000 | Legendary | always a Dragon |
+
+The seven common animals randomised inside the 500-point egg are **Chicken, Duck, Rabbit, Sheep, Pig, Cow, Goat**. Duplicates are allowed — each one adds another animal to that paddock. Rare species can only come from their own priced egg, so their cost always means something. A purchase opens a tap-to-crack dialog with a wobbling egg, a crack animation, a chime (a longer fanfare for the Dragon) and a "New species!" badge on first discovery. Buttons are disabled with a shortfall note when the balance is too low; nothing is deducted until the purchase succeeds.
+
+**Points are never stored as a spendable number.** `exam-practice-points-v1` stays the lifetime earned total (used for ranks), and `exam-practice-farm-v1` stores only `{ animals: {id: count}, lastHatch, updatedAt }`. Spending is *derived* from the animals owned: `balance = earned - Σ(count × species price)`. This makes the cloud merge safe: `mergeStates()` takes the higher count for every species from both devices, so no animal is ever lost and no spent points can be refunded by an offline device syncing later. Reset progress does not touch points, eggs or animals.
+
+**Syncing:** the farm scope is a `student_progress` row like any other, but `account.js` merges it with `ExamFarm.mergeStates()` instead of `mergeProgress()` (which would destroy the animal-count shape). It is always pulled on sign-in, even on a device that has never bought an egg. After a purchase `ExamAccount.afterLocalSave('exam-practice-farm-v1')` queues the debounced cloud write.
 
 ## Run locally
 
@@ -31,7 +53,7 @@ Then open <http://localhost:8000>.
 
 The site is designed for GitHub Pages. Push the contents of this directory to a repository, then enable Pages from **Settings → Pages → Deploy from a branch → main / root**. An empty `.nojekyll` file is included so GitHub serves the raw assets.
 
-Local CSS and JavaScript files are loaded with a `?v=11` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+Local CSS and JavaScript files are loaded with a `?v=12` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
 
 **Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides the sign-in form and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
 
@@ -68,13 +90,13 @@ When a code is sent to a brand-new account, the sheet drops its marketing chrome
 |---|---|---|
 | `id` | bigint identity | primary key |
 | `owner_id` | text | `NOT NULL DEFAULT auth.uid()` — set by the database, never sent by the app |
-| `scope_key` | text | the same key used in `localStorage` (for example `flyers-practice-progress-v1:test1`, `exam-practice-points-v1`, or `exam-practice-profile-v1`) |
-| `payload` | jsonb | the progress object for that scope, `{ "points": n }`, or `{ name, email, updatedAt }` for the profile |
+| `scope_key` | text | the same key used in `localStorage` (for example `flyers-practice-progress-v1:test1`, `exam-practice-points-v1`, `exam-practice-farm-v1`, or `exam-practice-profile-v1`) |
+| `payload` | jsonb | the progress object for that scope, `{ "points": n }`, `{ animals, lastHatch, updatedAt }` for the farm, or `{ name, email, updatedAt }` for the profile |
 | `updated_at` | timestamptz | last write |
 
 Row-level security is enabled with owner-only policies (`owner_id = auth.uid()`) for select, insert, update and delete, plus table grants to `authenticated` and `anon`; anonymous callers get no rows. The app performs an auth gate (`cloud.auth.getSession()`) before reading or writing, writes run one at a time, and an update that matches no own row falls back to an insert (retrying the update once on a unique-key race with another device).
 
-**Sync and merge:** signing in (or pressing **Sync now**) reads all of the student's rows. Each progress scope is merged part-by-part: higher `best`, higher `attempts`, `perfectBonus` kept if either device earned it, and the latest `lastDate`; points take the higher of local and cloud. The profile scope is **not** merged as a progress object — it is a last-write-wins document using its `updatedAt` timestamp, so a name saved on one device wins over an older copy on another. The merged result is written back to both `localStorage` and the cloud, so no device's work is lost. Signing out keeps the local copy on that device.
+**Sync and merge:** signing in (or pressing **Sync now**) reads all of the student's rows. Each progress scope is merged part-by-part: higher `best`, higher `attempts`, `perfectBonus` kept if either device earned it, and the latest `lastDate`; points take the higher of local and cloud. The profile scope is **not** merged as a progress object — it is a last-write-wins document using its `updatedAt` timestamp, so a name saved on one device wins over an older copy on another. The farm scope is special too: `mergeFarmStates()` keeps the higher count of every animal from both devices (and the newest `lastHatch`), never running it through the per-part merge. Because spending is derived from those counts, a merge cannot refund points. The merged result is written back to both `localStorage` and the cloud, so no device's work is lost. Signing out keeps the local copy on that device.
 
 ## Editing the questions
 
@@ -99,7 +121,7 @@ Each gap or question carries an `answer` and an `explanation`. For `gap-open` an
 
 `GRAMMAR_NOTES`, `PET_GRAMMAR_NOTES`, `KEY_GRAMMAR_NOTES` and `FLYERS_GRAMMAR_NOTES` hold the B2, B1 and A2 hints. Each note has a `title`, `body` and `questions` array listing the question numbers it helps with; notes matching missed questions are shown first and flagged. Flyers uses a friendlier “Language focus” heading for younger learners.
 
-Progress is stored under `<level>-practice-progress-v1:<testId>` (for example `key-practice-progress-v1:test3`), so each version and level keeps its own scores. Each part record also has `perfectBonus`, which stops the 25-point perfect-part bonus being awarded twice. The **Reset** button clears only the currently selected version; it does not remove earned points. The sound preference is stored separately under `exam-practice-sound-v1`, the theme under `exam-practice-theme-v1` (`light` or `night`, default `light` — only an explicit saved `night` overrides it), the lifetime points total under `exam-practice-points-v1`, and the student profile (`name`, `email`, `updatedAt`) under `exam-practice-profile-v1`; all four are shared by every level. The browser `theme-color` meta follows the active theme. Point constants and the rank ladder live in the "Points" section of `app.js` (`POINTS_PER_CORRECT`, `PERFECT_BONUS`, `RANKS`).
+Progress is stored under `<level>-practice-progress-v1:<testId>` (for example `key-practice-progress-v1:test3`), so each version and level keeps its own scores. Each part record also has `perfectBonus`, which stops the 25-point perfect-part bonus being awarded twice. The **Reset** button clears only the currently selected version; it does not remove earned points. The sound preference is stored separately under `exam-practice-sound-v1`, the theme under `exam-practice-theme-v1` (`light` or `night`, default `light` — only an explicit saved `night` overrides it), the lifetime points total under `exam-practice-points-v1`, and the student profile (`name`, `email`, `updatedAt`) under `exam-practice-profile-v1`; the farm inventory (`animals`, `lastHatch`, `updatedAt`) under `exam-practice-farm-v1`; all five are shared by every level. The browser `theme-color` meta follows the active theme. Point constants and the rank ladder live in the "Points" section of `app.js` (`POINTS_PER_CORRECT`, `PERFECT_BONUS`, `RANKS`).
 
 Flyers Part 7 (a story from three pictures) and Speaking, A2 Key Writing (Parts 6–7) and PET Writing need human marking or audio, so only the auto-markable reading parts are included.
 

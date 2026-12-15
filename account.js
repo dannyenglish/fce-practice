@@ -19,6 +19,7 @@
   const TABLE = 'student_progress';
   const POINTS_KEY = 'exam-practice-points-v1';
   const PROFILE_KEY = 'exam-practice-profile-v1';
+  const FARM_KEY = 'exam-practice-farm-v1';
   const PROGRESS_KEY_PATTERN = /-practice-progress-v1:/;
   const OFFICIAL_ORIGIN = new URL(publicConfig.endpoint).origin;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -124,7 +125,7 @@
     try {
       for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
-        if (key && PROGRESS_KEY_PATTERN.test(key)) keys.push(key);
+        if (key && (PROGRESS_KEY_PATTERN.test(key) || key === FARM_KEY)) keys.push(key);
       }
     } catch (error) { /* storage may be blocked */ }
     return keys;
@@ -216,6 +217,22 @@
     return out;
   }
 
+  /* The farm is a collection of animal counts, not per-part scores. Keep every
+     animal from both devices. Spending is derived from those counts in farm.js,
+     so a merge can never refund points or duplicate a purchase for free. */
+  function mergeFarmStates(local, remote) {
+    if (window.ExamFarm && typeof window.ExamFarm.mergeStates === 'function') {
+      return window.ExamFarm.mergeStates(local, remote);
+    }
+    const a = (local && typeof local === 'object') ? local : {};
+    const b = (remote && typeof remote === 'object') ? remote : {};
+    const animals = Object.assign({}, a.animals || {});
+    Object.keys(b.animals || {}).forEach((id) => {
+      animals[id] = Math.max(Number(animals[id]) || 0, Number(b.animals[id]) || 0);
+    });
+    return { animals, updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0) };
+  }
+
   /* ---------- Cloud data access (auth-gated) ---------- */
 
   async function saveScope(key, payload) {
@@ -261,6 +278,7 @@
   function notifyChange() {
     if (typeof updatePointsChip === 'function') updatePointsChip();
     if (api.onChange) { try { api.onChange(); } catch (error) { /* app may be mid-render */ } }
+    else if (typeof refreshCurrentView === 'function') refreshCurrentView();
     else if (typeof renderHome === 'function' && (typeof currentPart === 'undefined' || !currentPart)) renderHome();
   }
 
@@ -341,6 +359,8 @@
     }
 
     const keys = localScopeKeys().filter((key) => key !== POINTS_KEY);
+    /* Always pull the farm scope, even when this device has never bought an egg. */
+    if (keys.indexOf(FARM_KEY) < 0) keys.push(FARM_KEY);
     Object.keys(remote).forEach((key) => {
       if (key !== POINTS_KEY && key !== PROFILE_KEY && keys.indexOf(key) < 0) keys.push(key);
     });
@@ -349,7 +369,9 @@
     let localChanged = false;
     keys.forEach((key) => {
       const local = readLocal(key);
-      const merged = mergeProgress(local, remote[key] || {});
+      const merged = key === FARM_KEY
+        ? mergeFarmStates(local, remote[key] || {})
+        : mergeProgress(local, remote[key] || {});
       if (JSON.stringify(merged) !== JSON.stringify(local)) {
         writeLocal(key, merged);
         localChanged = true;

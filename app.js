@@ -73,6 +73,8 @@ let startTime = 0;
 let lastElapsed = 0;
 let lastAnswers = null;
 let lastResult = null;
+/* Which screen is visible: home | exercise | results | shop | farm. */
+let currentView = 'home';
 
 /* ---------- Utilities ---------- */
 
@@ -259,13 +261,20 @@ function rankFor(points) {
   return { rank, next, progress, needed: next ? next.min - points : 0 };
 }
 
+/* getPoints() is the lifetime total earned (it never goes down and drives ranks).
+   The spendable balance is that total minus the eggs bought on the farm. */
+function getBalance() {
+  return window.ExamFarm ? window.ExamFarm.getBalance() : getPoints();
+}
+
 function updatePointsChip() {
-  const points = getPoints();
+  const balance = getBalance();
+  const earned = getPoints();
   const value = document.getElementById('points-value');
-  if (value) value.textContent = points.toLocaleString();
+  if (value) value.textContent = balance.toLocaleString();
   const chip = document.getElementById('points-chip');
   if (chip) {
-    const label = `${points.toLocaleString()} points · ${rankFor(points).rank.title}`;
+    const label = `${balance.toLocaleString()} points to spend · ${earned.toLocaleString()} earned · ${rankFor(earned).rank.title}`;
     chip.title = label;
     chip.setAttribute('aria-label', label);
   }
@@ -273,6 +282,7 @@ function updatePointsChip() {
 
 function rankPanelHtml() {
   const points = getPoints();
+  const balance = getBalance();
   const { rank, next, progress, needed } = rankFor(points);
   return `<section class="rank-panel" aria-label="Your points and rank">
     <div class="rank-top">
@@ -282,7 +292,8 @@ function rankPanelHtml() {
     </div>
     <div class="rank-track" role="progressbar" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next rank"><div class="rank-fill" style="width: ${progress}%"></div></div>
     <p class="rank-note">${next ? `${needed.toLocaleString()} more points to reach ${esc(next.title)}` : 'You have reached the highest rank — brilliant work!'}</p>
-    <p class="rank-rules">Earn ${POINTS_PER_CORRECT} points for each correct answer that beats your best on a part, plus ${PERFECT_BONUS} for a perfect part. No points are ever taken away.</p>
+    <p class="rank-balance"><span class="points-star" aria-hidden="true">★</span> ${balance.toLocaleString()} points available to spend on eggs <button type="button" data-open-shop class="rank-shop-link">Egg shop →</button></p>
+    <p class="rank-rules">Earn ${POINTS_PER_CORRECT} points for each correct answer that beats your best on a part, plus ${PERFECT_BONUS} for a perfect part. Your earned total never goes down; buying eggs uses your available balance.</p>
   </section>`;
 }
 
@@ -517,6 +528,7 @@ function renderHome() {
   updateBrand();
   stopTimer();
   currentPart = null;
+  currentView = 'home';
   lastAnswers = null;
   lastResult = null;
 
@@ -571,6 +583,7 @@ function renderHome() {
     </section>
     ${accountBannerHtml()}
     ${rankPanelHtml()}
+    ${window.ExamFarm ? window.ExamFarm.farmEntryHtml() : ''}
     <section class="stats" aria-label="Your progress">
       <div class="stat"><strong>${attempted.length}/${FCE_PARTS.length}</strong><span>parts attempted</span></div>
       <div class="stat"><strong>${average}%</strong><span>average best score</span></div>
@@ -598,7 +611,42 @@ function setLevel(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* ---------- Egg shop / farm views ---------- */
+
+function openShop() {
+  if (!window.ExamFarm) return;
+  stopTimer();
+  currentPart = null;
+  lastAnswers = null;
+  lastResult = null;
+  currentView = 'shop';
+  updateBrand();
+  window.ExamFarm.renderShop();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openFarm() {
+  if (!window.ExamFarm) return;
+  stopTimer();
+  currentPart = null;
+  lastAnswers = null;
+  lastResult = null;
+  currentView = 'farm';
+  updateBrand();
+  window.ExamFarm.renderFarm();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* A cloud sync may change points or farm data while a view is open.
+   Exercise/results keep their state so no half-finished answers are lost. */
+function refreshCurrentView() {
+  if (currentView === 'home') renderHome();
+  else if (currentView === 'shop' && window.ExamFarm) window.ExamFarm.renderShop();
+  else if (currentView === 'farm' && window.ExamFarm) window.ExamFarm.renderFarm();
+}
+
 function renderExercise(answers = null) {
+  currentView = 'exercise';
   const part = currentPart;
   const locked = answers !== null;
   const details = locked ? lastResult.result.details : null;
@@ -881,6 +929,7 @@ function renderGrammarFocus(part, details) {
 }
 
 function renderResults() {
+  currentView = 'results';
   const { result, elapsed, part, pointsGain, pointsTotal } = lastResult;
   const percent = Math.round((result.correct / result.total) * 100);
   /* Quick review is a fix-it list: only the answers the student missed. */
@@ -935,6 +984,7 @@ function renderResults() {
       <button class="primary-button" id="retry" type="button">Try again</button>
       ${nextPartButton()}
       <button class="secondary-button" id="review-answers" type="button">Full walkthrough</button>
+      <button class="secondary-button" data-open-shop type="button">Spend points</button>
       <button class="secondary-button" id="back-home" type="button">All parts</button>
     </div>`;
 }
@@ -1031,6 +1081,14 @@ app.addEventListener('click', (event) => {
 
   const testButton = event.target.closest('[data-test]');
   if (testButton) { setTest(testButton.dataset.test); return; }
+
+  const shopLink = event.target.closest('[data-open-shop]');
+  if (shopLink) { openShop(); return; }
+  const farmLink = event.target.closest('[data-open-farm]');
+  if (farmLink) { openFarm(); return; }
+  if (event.target.closest('[data-back-practice]')) { renderHome(); return; }
+  const buyEgg = event.target.closest('[data-buy-egg]');
+  if (buyEgg) { if (window.ExamFarm) window.ExamFarm.buyEgg(buyEgg.dataset.buyEgg); return; }
 
   const start = event.target.closest('[data-start]');
   if (start) { startExercise(start.dataset.start); return; }
@@ -1156,14 +1214,19 @@ document.getElementById('reset-progress').addEventListener('click', () => {
   const signedIn = window.ExamAccount && window.ExamAccount.isSignedIn();
   const scope = `${currentLevel().label} Test ${Object.keys(activeTests()).indexOf(currentTestId) + 1}`;
   const warning = signedIn
-    ? `Delete all saved scores for ${scope} from your account and this browser? Points and other versions will not be affected.`
-    : `Delete all saved scores for ${scope} from this browser? Other versions and levels will not be affected.`;
+    ? `Delete all saved scores for ${scope} from your account and this browser? Points, eggs and animals will not be affected.`
+    : `Delete all saved scores for ${scope} from this browser? Points, eggs, animals and other versions will not be affected.`;
   if (window.confirm(warning)) {
     saveProgress({});
     if (window.ExamAccount) window.ExamAccount.afterReset(currentLevel().storageKey(currentTestId));
     renderHome();
   }
 });
+
+const navShop = document.getElementById('nav-shop');
+if (navShop) navShop.addEventListener('click', () => { playClick(); openShop(); });
+const navFarm = document.getElementById('nav-farm');
+if (navFarm) navFarm.addEventListener('click', () => { playClick(); openFarm(); });
 
 applyTheme();
 updateSoundButton();

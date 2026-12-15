@@ -1697,3 +1697,242 @@ body.account-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Egg shop + farm ---------- */
+.farm-ui {
+  --farm-card: var(--surface);
+  --farm-card-2: var(--surface-2);
+  --farm-ink: var(--ink);
+  --farm-muted: var(--muted);
+  --farm-line: var(--line);
+  --farm-sky: #1c2a62;
+  --farm-sky-2: #2e3d79;
+  --farm-grass: #356f52;
+  --farm-grass-2: #295b43;
+  --farm-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  --farm-gold: var(--gold);
+  color: var(--farm-ink);
+}
+[data-theme="light"] .farm-ui {
+  --farm-card: #FAF9F6;
+  --farm-card-2: #F0F4F1;
+  --farm-ink: #1F2937;
+  --farm-muted: #4B5563;
+  --farm-line: #CDD8D2;
+  --farm-sky: #E8F3F9;
+  --farm-sky-2: #DBEBF2;
+  --farm-grass: #C8E4C9;
+  --farm-grass-2: #AED8B5;
+  --farm-shadow: 0 10px 26px rgba(31, 41, 55, 0.10);
+  --farm-gold: #B45309;
+}
+.farm-ui .points-star { color: var(--farm-gold); }
+[data-theme="light"] .farm-ui .eyebrow {
+  color: #0369A1; background: #E0F2FE; border-color: #BAE6FD;
+}
+[data-theme="light"] .farm-ui .eyebrow::before { background: #0284C7; }
+
+.farm-nav { display: inline-flex; align-items: center; gap: 7px; }
+.farm-nav svg { flex-shrink: 0; }
+
+.rarity-common { --rare: #52e6b0; }
+.rarity-rare { --rare: #7bd88f; }
+.rarity-epic { --rare: #ffb45c; }
+.rarity-legendary { --rare: #c9a6ff; }
+[data-theme="light"] .rarity-common { --rare: #0F766E; }
+[data-theme="light"] .rarity-rare { --rare: #15803D; }
+[data-theme="light"] .rarity-epic { --rare: #B45309; }
+[data-theme="light"] .rarity-legendary { --rare: #6D28D9; }
+
+.rarity-chip {
+  font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px;
+  padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  color: var(--rare); background: var(--farm-card-2); border: 1px solid var(--farm-line);
+}
+.egg-card-body .rarity-chip { align-self: flex-start; }
+.animal-svg { width: 100%; height: 100%; display: block; }
+.animal-svg--tiny { width: 24px; height: 24px; }
+.animal-svg--small { width: 56px; height: 56px; }
+.animal-svg--hatch { width: 180px; height: 180px; }
+.egg-svg { display: block; overflow: visible; }
+.egg-crack { opacity: 0; transition: opacity .12s ease; }
+
+/* Home-page entry card */
+.farm-entry {
+  display: flex; align-items: center; gap: 18px; margin: 0 0 22px; padding: 18px 20px;
+  background: linear-gradient(135deg, var(--farm-card), var(--farm-card-2));
+  border: 1px solid var(--farm-line); border-radius: var(--radius); box-shadow: var(--farm-shadow);
+}
+.farm-entry-eggs { display: flex; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+.farm-entry-eggs .egg-svg { width: 56px; height: 56px; }
+.farm-entry-eggs .egg-svg:nth-child(2) { width: 44px; height: 44px; transform: translateY(6px) rotate(8deg); }
+.farm-entry-copy { flex: 1; min-width: 0; }
+.farm-entry-copy .eyebrow { margin-bottom: 7px; }
+.farm-entry-copy h3 { margin: 0 0 4px; font-family: "Fredoka", sans-serif; font-size: 19px; }
+.farm-entry-copy p { margin: 0; font-size: 13px; color: var(--farm-muted); }
+.farm-entry-copy strong { color: var(--farm-ink); }
+.farm-entry-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* Shared hero */
+.farm-hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 26px; margin-bottom: 22px; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--farm-card), var(--farm-card-2));
+  border: 1px solid var(--farm-line); box-shadow: var(--farm-shadow);
+}
+.farm-hero-copy { flex: 1; min-width: 0; }
+.farm-hero h2 { margin: 0 0 8px; font-family: "Fredoka", sans-serif; font-size: 32px; letter-spacing: -.5px; }
+.farm-hero p { margin: 0; font-size: 14px; color: var(--farm-muted); max-width: 560px; }
+.balance-card {
+  min-width: 205px; padding: 16px 18px; border-radius: 18px;
+  background: var(--farm-card-2); border: 1px solid var(--farm-line); text-align: left;
+}
+.balance-label { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--farm-muted); }
+.balance-card strong { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-family: "Fredoka", sans-serif; font-size: 30px; color: var(--farm-ink); }
+.balance-of { font-size: 18px; color: var(--farm-muted); }
+.balance-sub { display: block; font-size: 12px; color: var(--farm-muted); }
+.collection-track { height: 8px; margin-top: 10px; border-radius: 99px; background: var(--farm-line); overflow: hidden; }
+.collection-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0284C7, #15803D); }
+
+.farm-notice {
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; font-size: 13px;
+  background: var(--good-soft); border: 1px solid var(--good); color: var(--farm-ink);
+}
+.farm-notice.is-error { background: var(--bad-soft); border-color: var(--bad); }
+[data-theme="light"] .farm-notice.is-error { background: #FEE2E2; border-color: #FECACA; color: #991B1B; }
+
+/* Shop */
+.egg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
+.egg-card {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--farm-card); border: 1px solid var(--farm-line); border-top: 4px solid var(--rare);
+  border-radius: 20px; box-shadow: var(--farm-shadow);
+}
+.egg-card-art { display: grid; place-items: center; padding: 18px 0 6px; background: radial-gradient(circle at 50% 72%, rgba(255, 255, 255, .13), transparent 66%); }
+.egg-card-art .egg-svg { width: 118px; height: 118px; animation: egg-bob 3.4s ease-in-out infinite; }
+.egg-card-body { display: flex; flex-direction: column; flex: 1; padding: 4px 18px 18px; }
+.egg-card-body h3 { margin: 9px 0 4px; font-family: "Fredoka", sans-serif; font-size: 19px; }
+.egg-tagline { margin: 0 0 10px; font-size: 12.5px; color: var(--farm-muted); }
+.egg-pool { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; margin-bottom: 14px; }
+.egg-pool-item { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--farm-card-2); border: 1px solid var(--farm-line); }
+.egg-pool--single { gap: 8px; font-size: 11.5px; color: var(--farm-muted); }
+.egg-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+.egg-price { display: inline-flex; align-items: center; gap: 5px; font-family: "Fredoka", sans-serif; font-size: 18px; font-weight: 700; color: var(--farm-ink); }
+.egg-buy { padding: 9px 14px; font-size: 13px; }
+.egg-need { margin: 8px 0 0; font-size: 11.5px; color: var(--farm-muted); }
+
+.farm-howto { margin-top: 24px; padding: 18px 22px; background: var(--farm-card); border: 1px solid var(--farm-line); border-radius: 18px; }
+.farm-howto h3 { margin: 0 0 8px; font-family: "Fredoka", sans-serif; font-size: 17px; }
+.farm-howto ol { margin: 0; padding-left: 20px; font-size: 13px; color: var(--farm-muted); }
+.farm-howto li { margin: 4px 0; }
+
+/* Farm */
+.farm-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.farm-toolbar--end { margin-top: 22px; margin-bottom: 0; }
+/* The shared .action-bar is sticky on phones (handy during an exercise), but
+   the shop page must not cover its own egg cards. */
+.farm-ui .action-bar { position: static; background: none; backdrop-filter: none; border-top: none; padding: 0; }
+.arrival-card {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 14px 18px;
+  background: var(--farm-card); border: 1px solid var(--farm-line); border-radius: 18px;
+}
+.arrival-art { display: grid; place-items: center; width: 64px; height: 64px; flex-shrink: 0; border-radius: 16px; background: var(--farm-card-2); }
+.arrival-card > div:nth-child(2) { flex: 1; min-width: 0; }
+.arrival-label { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--farm-muted); }
+.arrival-card strong { font-family: "Fredoka", sans-serif; font-size: 19px; }
+.arrival-card p { margin: 0; font-size: 12px; color: var(--farm-muted); }
+
+.paddock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.paddock {
+  overflow: hidden; background: var(--farm-card); border: 1px solid var(--farm-line);
+  border-top: 4px solid var(--rare); border-radius: 18px; box-shadow: var(--farm-shadow);
+}
+.paddock-scene { position: relative; height: 112px; overflow: hidden; background: linear-gradient(180deg, var(--farm-sky), var(--farm-sky-2)); }
+.paddock-num { position: absolute; top: 8px; left: 10px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--farm-muted); opacity: .9; }
+.paddock-grass { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, var(--farm-grass), var(--farm-grass-2)); border-top: 2px solid rgba(255, 255, 255, .18); }
+.paddock-herd { position: absolute; left: 6px; right: 6px; bottom: 14px; display: flex; align-items: flex-end; justify-content: center; }
+.paddock-animal { width: 52px; height: 52px; margin: 0 -4px; transform: translateY(calc(var(--i) * -3px)); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .18)); }
+.paddock-animal:nth-child(even) { transform: translateY(calc(var(--i) * -3px + 3px)) scale(.9); }
+.paddock-more { align-self: center; margin-left: 5px; padding: 1px 7px; border-radius: 999px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 13px; color: var(--farm-ink); background: var(--farm-card); border: 1px solid var(--farm-line); }
+.paddock-unknown { display: grid; place-items: center; width: 46px; height: 46px; border: 2px dashed var(--farm-line); border-radius: 50%; font-family: "Fredoka", sans-serif; font-size: 22px; color: var(--farm-muted); opacity: .7; }
+.paddock.is-empty .paddock-scene { opacity: .74; }
+.paddock-info { padding: 10px 12px 12px; }
+.paddock-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.paddock-title-row h3 { margin: 0; font-family: "Fredoka", sans-serif; font-size: 15px; }
+.paddock-blurb { margin: 6px 0 8px; min-height: 2.5em; font-size: 11.5px; color: var(--farm-muted); }
+.paddock-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+.paddock-count { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 13px; color: var(--farm-ink); }
+.paddock-from { font-size: 10.5px; color: var(--farm-muted); }
+
+/* Rank panel: available balance + shop link */
+.rank-balance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.rank-balance .points-star { color: var(--gold); }
+.rank-shop-link { padding: 0; border: none; background: none; color: var(--brand-bright); font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+[data-theme="light"] .rank-balance { color: #4B5563; }
+[data-theme="light"] .rank-balance .points-star { color: #B45309; }
+[data-theme="light"] .rank-shop-link { color: #0369A1; }
+
+/* Hatch overlay */
+.hatch-overlay { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px; }
+.hatch-backdrop { position: absolute; inset: 0; background: rgba(6, 9, 32, .72); backdrop-filter: blur(6px); }
+.hatch-card {
+  position: relative; width: min(420px, 100%); max-height: 92vh; overflow: auto;
+  padding: 26px 24px 24px; text-align: center; border-radius: 26px;
+  background: linear-gradient(150deg, var(--farm-card), var(--farm-card-2));
+  border: 1px solid var(--farm-line); border-top: 5px solid var(--rare);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .4); animation: hatch-in .32s ease both;
+}
+.hatch-card h2 { margin: 6px 0 12px; font-family: "Fredoka", sans-serif; font-size: 28px; }
+.hatch-close { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--farm-line); background: var(--farm-card-2); color: var(--farm-ink); font-size: 20px; line-height: 1; }
+.hatch-stage { display: grid; place-items: center; min-height: 210px; margin-bottom: 6px; }
+.hatch-stage .egg-svg { width: 172px; height: 172px; animation: egg-bob 2.6s ease-in-out infinite; }
+.hatch-stage .animal-svg--hatch { animation: hatch-pop .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+.hatch-card.is-cracking .egg-body { animation: egg-shake .34s ease-in-out both; transform-origin: 50% 80%; }
+.hatch-card.is-cracking .egg-crack { opacity: 1; }
+.hatch-text { margin: 0 0 16px; font-size: 13.5px; color: var(--farm-muted); }
+.hatch-new { padding: 2px 9px; border-radius: 999px; font-size: 11px; color: #15803D; background: #DCFCE7; }
+.hatch-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.hatch-actions button, .hatch-crack { min-height: 42px; }
+.hatch-crack { min-width: 200px; }
+[data-theme="light"] .hatch-backdrop { background: rgba(31, 41, 55, .42); }
+[data-theme="light"] .hatch-card { box-shadow: 0 26px 60px rgba(31, 41, 55, .24); }
+
+@keyframes egg-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes egg-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 45% { transform: rotate(9deg); } 70% { transform: rotate(-5deg); } }
+@keyframes hatch-pop { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 70% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes hatch-in { from { transform: translateY(18px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 720px) {
+  .farm-hero { flex-direction: column; align-items: flex-start; }
+  .balance-card { width: 100%; }
+  .farm-entry { flex-wrap: wrap; }
+  .farm-entry-actions { width: 100%; }
+  .farm-entry-actions button { flex: 1; }
+}
+@media (max-width: 600px) {
+  .farm-nav-label { display: none; }
+  .farm-nav { padding: 8px 10px; }
+  .header-actions { flex-wrap: wrap; }
+  .farm-entry { padding: 14px; gap: 12px; }
+  .farm-entry-eggs .egg-svg { width: 44px; height: 44px; }
+  .farm-entry-eggs .egg-svg:nth-child(2) { width: 34px; height: 34px; }
+  .farm-entry-copy h3 { font-size: 17px; }
+  .farm-hero { padding: 18px; }
+  .farm-hero h2 { font-size: 26px; }
+  .balance-card { min-width: 0; }
+  .egg-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+  .egg-card-art .egg-svg { width: 92px; height: 92px; }
+  .egg-card-body { padding: 4px 12px 14px; }
+  .egg-card-body h3 { font-size: 16px; }
+  .egg-card-foot { flex-direction: column; align-items: stretch; }
+  .egg-buy { width: 100%; }
+  .paddock-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .paddock-scene { height: 96px; }
+  .paddock-animal { width: 44px; height: 44px; }
+  .paddock-title-row h3 { font-size: 13.5px; }
+  .rarity-chip { font-size: 8.5px; padding: 2px 6px; }
+  .arrival-card { flex-wrap: wrap; }
+  .hatch-card { padding: 20px 16px; }
+  .hatch-stage { min-height: 170px; }
+  .hatch-stage .egg-svg, .animal-svg--hatch { width: 140px; height: 140px; }
+}

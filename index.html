@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <header class="site-header">
@@ -24,6 +24,14 @@
       </div>
       <div class="header-actions">
         <span id="points-chip" class="points-chip" title="0 points · First steps" aria-label="0 points · First steps"><span class="points-star" aria-hidden="true">★</span><strong id="points-value">0</strong></span>
+        <button id="nav-shop" class="ghost-button farm-nav" type="button" aria-label="Open the egg shop" title="Exchange points for eggs">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C8.6 3 5.5 9 5.5 14a6.5 6.5 0 0 0 13 0C18.5 9 15.4 3 12 3z"/><path d="M9 13h.01M14 10h.01M11 17h.01"/></svg>
+          <span class="farm-nav-label">Egg shop</span>
+        </button>
+        <button id="nav-farm" class="ghost-button farm-nav" type="button" aria-label="Open my farm" title="See all the animals you have hatched">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>
+          <span class="farm-nav-label">My farm</span>
+        </button>
         <button id="account-button" class="ghost-button account-button" type="button" aria-label="Sign in to save your progress" title="Sign in to keep your progress on any device">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>
@@ -62,19 +70,20 @@
   </footer>
 
   <script defer src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
-  <script src="data.js?v=11"></script>
-  <script src="tests-extra.js?v=11"></script>
-  <script src="tests-more.js?v=11"></script>
-  <script src="pet-data.js?v=11"></script>
-  <script src="pet-extra.js?v=11"></script>
-  <script src="pet-more.js?v=11"></script>
-  <script src="key-data.js?v=11"></script>
-  <script src="key-extra.js?v=11"></script>
-  <script src="key-more.js?v=11"></script>
-  <script src="flyers-data.js?v=11"></script>
-  <script src="flyers-extra.js?v=11"></script>
-  <script src="flyers-more.js?v=11"></script>
-  <script defer src="app.js?v=11"></script>
-  <script defer src="account.js?v=11"></script>
+  <script src="data.js?v=12"></script>
+  <script src="tests-extra.js?v=12"></script>
+  <script src="tests-more.js?v=12"></script>
+  <script src="pet-data.js?v=12"></script>
+  <script src="pet-extra.js?v=12"></script>
+  <script src="pet-more.js?v=12"></script>
+  <script src="key-data.js?v=12"></script>
+  <script src="key-extra.js?v=12"></script>
+  <script src="key-more.js?v=12"></script>
+  <script src="flyers-data.js?v=12"></script>
+  <script src="flyers-extra.js?v=12"></script>
+  <script src="flyers-more.js?v=12"></script>
+  <script src="farm.js?v=12"></script>
+  <script defer src="app.js?v=12"></script>
+  <script defer src="account.js?v=12"></script>
 </body>
 </html>
