@@ -286,6 +286,17 @@ function rankPanelHtml() {
   </section>`;
 }
 
+function accountBannerHtml() {
+  const account = window.ExamAccount;
+  if (!account || !account.isSignedIn()) return '';
+  const state = account.statusState();
+  return `<section class="account-banner ${esc(state)}" aria-label="Account sync status">
+    <span class="account-banner-icon" aria-hidden="true">☁</span>
+    <span>${esc(account.statusText())}</span>
+    <button type="button" data-account-open>Account</button>
+  </section>`;
+}
+
 function findPart(id) {
   return FCE_PARTS.find((part) => part.id === id);
 }
@@ -558,6 +569,7 @@ function renderHome() {
         ${Object.keys(activeTests()).map((id, index) => `<button class="test-button ${id === currentTestId ? 'active' : ''}" data-test="${id}" type="button" aria-pressed="${id === currentTestId}">Test ${index + 1}</button>`).join('')}
       </div>
     </section>
+    ${accountBannerHtml()}
     ${rankPanelHtml()}
     <section class="stats" aria-label="Your progress">
       <div class="stat"><strong>${attempted.length}/${FCE_PARTS.length}</strong><span>parts attempted</span></div>
@@ -881,7 +893,7 @@ function renderResults() {
     <section class="result-hero">
       <div>
         <h2>Part ${part.number} complete</h2>
-        <p>${esc(message)} Your best score has been saved on this device.</p>
+        <p>${esc(message)} Your best score has been saved ${window.ExamAccount && window.ExamAccount.isSignedIn() ? 'to your account' : 'on this device'}.</p>
         ${pointsLine}
       </div>
       <div class="score-badge"><strong>${percent}%</strong><span>${result.correct} of ${result.total} correct</span></div>
@@ -968,6 +980,7 @@ function submitExercise() {
     lastDate: new Date().toISOString()
   };
   saveProgress(progress);
+  if (window.ExamAccount) window.ExamAccount.afterLocalSave(currentLevel().storageKey(currentTestId));
 
   lastResult = { part: currentPart, answers: lastAnswers, result, elapsed: lastElapsed, pointsGain, pointsTotal };
   renderResults();
@@ -1125,8 +1138,14 @@ soundToggle.addEventListener('click', () => {
 
 document.getElementById('reset-progress').addEventListener('click', () => {
   playClick();
-  if (window.confirm(`Delete all saved scores for ${currentLevel().label} Test ${Object.keys(activeTests()).indexOf(currentTestId) + 1} from this browser? Other versions and levels will not be affected.`)) {
+  const signedIn = window.ExamAccount && window.ExamAccount.isSignedIn();
+  const scope = `${currentLevel().label} Test ${Object.keys(activeTests()).indexOf(currentTestId) + 1}`;
+  const warning = signedIn
+    ? `Delete all saved scores for ${scope} from your account and this browser? Points and other versions will not be affected.`
+    : `Delete all saved scores for ${scope} from this browser? Other versions and levels will not be affected.`;
+  if (window.confirm(warning)) {
     saveProgress({});
+    if (window.ExamAccount) window.ExamAccount.afterReset(currentLevel().storageKey(currentTestId));
     renderHome();
   }
 });

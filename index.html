@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <header class="site-header">
@@ -23,6 +23,12 @@
       </div>
       <div class="header-actions">
         <span id="points-chip" class="points-chip" title="0 points · First steps" aria-label="0 points · First steps"><span class="points-star" aria-hidden="true">★</span><strong id="points-value">0</strong></span>
+        <button id="account-button" class="ghost-button account-button" type="button" aria-label="Sign in to save your progress" title="Sign in to keep your progress on any device">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>
+          </svg>
+          <span class="account-label" id="account-button-label">Sign in</span>
+        </button>
         <button id="theme-toggle" class="ghost-button theme-button day" type="button" aria-label="Switch to night mode" aria-pressed="true">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"></circle>
@@ -54,18 +60,20 @@
     <p>Independent practice material for Cambridge A2 Flyers, A2 Key, B1 Preliminary and B2 First. Not affiliated with Cambridge Assessment English.</p>
   </footer>
 
-  <script src="data.js?v=6"></script>
-  <script src="tests-extra.js?v=6"></script>
-  <script src="tests-more.js?v=6"></script>
-  <script src="pet-data.js?v=6"></script>
-  <script src="pet-extra.js?v=6"></script>
-  <script src="pet-more.js?v=6"></script>
-  <script src="key-data.js?v=6"></script>
-  <script src="key-extra.js?v=6"></script>
-  <script src="key-more.js?v=6"></script>
-  <script src="flyers-data.js?v=6"></script>
-  <script src="flyers-extra.js?v=6"></script>
-  <script src="flyers-more.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="data.js?v=7"></script>
+  <script src="tests-extra.js?v=7"></script>
+  <script src="tests-more.js?v=7"></script>
+  <script src="pet-data.js?v=7"></script>
+  <script src="pet-extra.js?v=7"></script>
+  <script src="pet-more.js?v=7"></script>
+  <script src="key-data.js?v=7"></script>
+  <script src="key-extra.js?v=7"></script>
+  <script src="key-more.js?v=7"></script>
+  <script src="flyers-data.js?v=7"></script>
+  <script src="flyers-extra.js?v=7"></script>
+  <script src="flyers-more.js?v=7"></script>
+  <script defer src="app.js?v=7"></script>
+  <script defer src="account.js?v=7"></script>
 </body>
 </html>

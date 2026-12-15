@@ -16,7 +16,8 @@ A free, static practice site for **A2 Flyers (FLYERS)**, **A2 Key (KEY)**, **B1 
 - Soft sound effects for button presses, answer selection and marked answers (a high tone for correct answers, a low tone for wrong ones, plus a chime for a perfect score). Sounds are generated with Web Audio, so there are no audio files to load. The speaker button in the header mutes them and remembers the choice.
 - Best scores, attempt counts and an overall average saved in the browser with `localStorage`.
 - Two themes: the original "magic exam world" night mode (starry deep-space background, glowing accents) and a calm day mode using warm off-white, pale sage and muted sky blue with dark charcoal text. The toggle is in the header and its choice is remembered; day mode is the default for new visitors. Both themes are responsive and support reduced motion. Day-mode text and feedback colours were checked against WCAG AA contrast (body text 7:1 or better).
-- No build step, no dependencies, no server: plain HTML, CSS and JavaScript.
+- Optional student accounts: students can sign in with a WorkBuddy account or an email one-time code from the **Sign in** button in the header. When signed in, progress and points are saved to the cloud and restored on any device; signed-out students keep working locally with no account. See [Student accounts](#student-accounts).
+- No build step and no framework: plain HTML, CSS and JavaScript. The only external runtime dependency is the WorkBuddy cloud SDK loaded from its CDN for sign-in.
 
 ## Run locally
 
@@ -30,7 +31,34 @@ Then open <http://localhost:8000>.
 
 The site is designed for GitHub Pages. Push the contents of this directory to a repository, then enable Pages from **Settings → Pages → Deploy from a branch → main / root**. An empty `.nojekyll` file is included so GitHub serves the raw assets.
 
-Local CSS and JavaScript files are loaded with a `?v=6` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+Local CSS and JavaScript files are loaded with a `?v=7` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+
+**Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides the sign-in form and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
+
+## Student accounts
+
+`account.js` adds an optional account layer; `app.js` calls into it through `window.ExamAccount` at a few points:
+
+- `renderHome()` shows `accountBannerHtml()` when signed in, so the current sync state is visible above the rank panel.
+- `submitExercise()` calls `ExamAccount.afterLocalSave(scopeKey)` after writing local progress, which queues a debounced write of that scope and the points total to the cloud.
+- The **Reset progress** button calls `ExamAccount.afterReset(scopeKey)`, which deletes only that level/version row from the cloud; points are kept.
+- The results hero says "saved to your account" instead of "on this device" when signed in.
+
+**Sign-in methods:** `Sign in with WorkBuddy` (OAuth through the platform relay, returning to the site root and preserving query parameters such as `sharecode`), or an email one-time code (`sendOtp` → `verifyOtp`; the challenge is kept across retries and a new code is only sent from the Send code button). No passwords are stored.
+
+**Data model:** one table, `student_progress`, in the app's cloud database:
+
+| column | type | notes |
+|---|---|---|
+| `id` | bigint identity | primary key |
+| `owner_id` | text | `NOT NULL DEFAULT auth.uid()` — set by the database, never sent by the app |
+| `scope_key` | text | the same key used in `localStorage` (for example `flyers-practice-progress-v1:test1`, or `exam-practice-points-v1`) |
+| `payload` | jsonb | the progress object for that scope, or `{ "points": n }` |
+| `updated_at` | timestamptz | last write |
+
+Row-level security is enabled with owner-only policies (`owner_id = auth.uid()`) for select, insert, update and delete, plus table grants to `authenticated` and `anon`; anonymous callers get no rows. The app performs an auth gate (`cloud.auth.getSession()`) before reading or writing, writes run one at a time, and an update that matches no own row falls back to an insert (retrying the update once on a unique-key race with another device).
+
+**Sync and merge:** signing in (or pressing **Sync now**) reads all of the student's rows. Each progress scope is merged part-by-part: higher `best`, higher `attempts`, `perfectBonus` kept if either device earned it, and the latest `lastDate`; points take the higher of local and cloud. The merged result is written back to both `localStorage` and the cloud, so no device's work is lost. Signing out keeps the local copy on that device.
 
 ## Editing the questions
 
