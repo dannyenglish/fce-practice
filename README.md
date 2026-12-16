@@ -66,7 +66,7 @@ Then open <http://localhost:8000>.
 
 The site is designed for GitHub Pages. Push the contents of this directory to a repository, then enable Pages from **Settings → Pages → Deploy from a branch → main / root**. An empty `.nojekyll` file is included so GitHub serves the raw assets.
 
-Local CSS and JavaScript files are loaded with a `?v=15` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
+Local CSS and JavaScript files are loaded with a `?v=16` query string so browsers fetch fresh copies after a new level is added. Bump that number in `index.html` whenever you change a script or stylesheet and want returning students to see it immediately.
 
 **Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides the sign-in form and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
 
@@ -88,6 +88,8 @@ Local CSS and JavaScript files are loaded with a `?v=15` query string so browser
 - **Profile** — a display-name field and a password section (see below).
 
 When a code is sent to a brand-new account, the sheet drops its marketing chrome and becomes a compact "Almost there!" step (smaller cover, only the code / name / password fields) so everything fits a 390px phone without scrolling. All dialog states fit at 390px and 1200px in both themes.
+
+**Bilingual sheet:** the account dialog has an **EN / 中文** switch in its top-left corner for Chinese parents. The choice is remembered per browser in `exam-practice-lang-v1`; if there is no saved choice it follows `navigator.language`, so a Chinese-language phone opens in Chinese automatically. It covers every label, button, hint and status/error message in the sign-in, account and profile views. Only the displayed text changes — field IDs, form values, storage keys and cloud fields are identical in both languages, so switching language mid-flow never loses typed data or sync state.
 
 **Sign-in methods:** all optional; only the password path needs no code.
 

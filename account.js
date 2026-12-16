@@ -17,6 +17,7 @@
   };
 
   const TABLE = 'student_progress';
+  const LANG_KEY = 'exam-practice-lang-v1';
   const POINTS_KEY = 'exam-practice-points-v1';
   const PROFILE_KEY = 'exam-practice-profile-v1';
   const FARM_KEY = 'exam-practice-farm-v1';
@@ -26,13 +27,16 @@
 
   let cloud = null;
   let session = null;
+  let lang = 'en';
   let syncState = 'idle';
-  let syncText = 'Progress is stored on this device';
+  let syncSource = 'Progress is stored on this device';
+  let syncVars = null;
   let pendingKeys = [];
   let pushTimer = null;
   let overlay = null;
   let busy = false;
-  let message = '';
+  let messageSource = '';
+  let messageVars = null;
   let messageKind = 'info';
   let pendingOtp = null;
   let passwordReset = null;
@@ -52,7 +56,7 @@
   const api = {
     onChange: null,
     isSignedIn: () => Boolean(session),
-    statusText: () => syncText,
+    statusText: () => syncTextValue(),
     statusState: () => syncState,
     open: () => openModal(),
     afterLocalSave: (scopeKey) => queuePush(scopeKey ? [scopeKey] : []),
@@ -65,6 +69,154 @@
     return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[ch]));
+  }
+
+  /* ---------- Bilingual account UI ----------
+     English is the source string; Chinese is display-only. Keeping English as
+     the key means IDs, form values and stored data never change with language. */
+  const ZH = {
+    'Sign in': '登录',
+    'Sign in to save your progress': '登录以保存学习进度',
+    'Sign in to keep your progress on any device': '登录后可在任何设备继续学习',
+    'Account: {name}': '账号：{name}',
+    'Account — {text}': '账号 — {text}',
+    'Close': '关闭',
+    'Progress is stored on this device': '进度保存在本设备',
+    'Saving your progress…': '正在保存进度…',
+    'Progress saved to your account': '进度已保存到账号',
+    'Loading your saved progress…': '正在读取已保存的进度…',
+    'Sign-in is unavailable right now — progress stays on this device': '登录暂时不可用 — 进度会保存在本设备',
+    'Something went wrong. Please try again.': '出了点问题，请再试一次。',
+    'Connection problem — check your internet and try again.': '网络连接异常，请检查网络后重试。',
+    'Your session expired. Please sign in again.': '登录已过期，请重新登录。',
+    'You do not have permission to save this progress.': '没有权限保存这份进度。',
+    'Saving is not set up yet. Please tell your teacher.': '保存功能尚未设置好，请告诉老师。',
+    'That email or password is not right. Try again, or switch to Email code.': '邮箱或密码不正确。请重试，或改用邮箱验证码。',
+    'Sign-in is not switched on yet — please tell your teacher.': '登录功能尚未开启，请告诉老师。',
+    'Sign-in is not available here. Please open the official site.': '此处无法登录，请打开官方网站。',
+    'That sign-in method is not available here. Please try again.': '此处不支持这种登录方式，请重试。',
+    'Opening WorkBuddy sign-in…': '正在打开 WorkBuddy 登录…',
+    'Please enter a valid email address.': '请输入有效的邮箱地址。',
+    'Sending a code…': '正在发送验证码…',
+    'Code sent to {email}. Enter it below to sign in.': '验证码已发送到 {email}。请在下方输入后登录。',
+    'Get a code for your email first.': '请先获取邮箱验证码。',
+    'The email changed — please get a new code.': '邮箱已更改，请重新获取验证码。',
+    'Enter the code from your email.': '请输入邮箱里的验证码。',
+    'Choose a password with at least 6 characters.': '密码至少需要 6 个字符。',
+    'Checking your code…': '正在验证验证码…',
+    'Signing you in…': '正在登录…',
+    'Enter your password.': '请输入密码。',
+    'Please enter a name.': '请输入名字。',
+    "Saved — we'll call you {name}.": '已保存 — 我们叫你 {name}。',
+    'Password setup is unavailable — please tell your teacher.': '密码设置暂时不可用，请告诉老师。',
+    'Code sent to {email}. Enter it with your new password.': '验证码已发送到 {email}。请连同新密码一起输入。',
+    'Saving your password…': '正在保存密码…',
+    'Password saved! Next time, sign in with your password — no email code needed.': '密码已保存！下次直接用密码登录，无需邮箱验证码。',
+    'Student account': '学生账号',
+    'Student profile': '学生资料',
+    'Any device': '任意设备',
+    'Points & rank': '积分与等级',
+    'No codes later': '以后无需验证码',
+    'Sign in on the official site': '请在官方网站登录',
+    'Sign-in works on our official link. Practice still works here — your progress just stays on this device.': '请通过官方链接登录。这里仍可练习 — 进度仅保存在本设备。',
+    'Open the official site': '打开官方网站',
+    'Email sign-in method': '邮箱登录方式',
+    'Keep your progress': '保存学习进度',
+    'Sign in to keep your scores, points and rank on every device.': '登录后，成绩、积分和等级会同步到所有设备。',
+    'One tap, an email code, or your own password.': '一键登录、邮箱验证码或使用密码。',
+    'Sign in to keep your scores, points and rank on every device. One tap, an email code, or your own password.': '登录后，成绩、积分和等级会同步到所有设备。可一键登录、邮箱验证码或使用密码。',
+    "Almost there! Enter the code, then choose a name and a password so you won't need codes again.": '快完成了！输入验证码，然后设置名字和密码，以后就不需要验证码了。',
+    'Fastest option — one tap, nothing to type.': '最快捷 — 一键登录，无需输入。',
+    'or use your email (optional)': '或使用邮箱（可选）',
+    'Continue with WorkBuddy': '使用 WorkBuddy 继续',
+    'Password': '密码',
+    'Email code': '邮箱验证码',
+    'Email address': '邮箱地址',
+    'Your password': '密码',
+    'Code from your email': '邮箱验证码',
+    'Your name (optional)': '你的名字（可选）',
+    'Create a password (optional)': '设置密码（可选）',
+    'Display name': '显示名字',
+    'New password': '新密码',
+    'you@example.com': 'you@example.com',
+    'Enter your password': '请输入密码',
+    '6-digit code': '6 位验证码',
+    'e.g. Maya': '例如：小明',
+    '6 or more characters': '至少 6 个字符',
+    'Your name': '你的名字',
+    'Sign in with password': '用密码登录',
+    'Sign in with email': '用邮箱登录',
+    'Send code': '发送验证码',
+    'Get an email code': '获取邮箱验证码',
+    'Use your password': '使用密码',
+    '← Use another sign-in method': '← 使用其他登录方式',
+    'First time here?': '第一次来？',
+    'Already have a password?': '已经有密码？',
+    'Signing in as': '正在登录：',
+    'Change': '更改',
+    "We email a one-time code. First time? Add a name and password here too, so you won't need codes again.": '我们会发送一次性验证码。第一次使用？可同时设置名字和密码，以后就不用验证码了。',
+    'Set a password now and next time you can sign in without a code.': '现在设置密码，下次无需验证码即可登录。',
+    'No account needed.': '无需账号。',
+    'Maybe later': '稍后再说',
+    'Your progress': '你的进度',
+    'Welcome back, {name}': '欢迎回来，{name}',
+    'Your scores, points and rank follow you to any device you sign in on.': '登录后，成绩、积分和等级会跟随你到任何设备。',
+    'Edit profile': '编辑资料',
+    'Sync now': '立即同步',
+    'Sign out': '退出登录',
+    'Signing out keeps the progress on this device; it stops syncing until you sign in again.': '退出后进度仍保留在本设备，但会停止同步，直到再次登录。',
+    'Your progress is safe with us.': '你的进度已妥善保存。',
+    'Back to practice': '返回练习',
+    'Your profile': '你的资料',
+    'Choose the name we show you{signed}. Set a password and next time you can sign in without an email code.': '选择我们显示给你的名字{signed}。设置密码后，下次无需邮箱验证码即可登录。',
+    ' — signed in with {email}': ' — 已用 {email} 登录',
+    'Save': '保存',
+    'We sent a code to {email}. Enter it with your new password.': '验证码已发送到 {email}。请连同新密码一起输入。',
+    'Save password': '保存密码',
+    'Cancel': '取消',
+    'A one-time code is sent to your email. After that, just your password — no more codes.': '我们会向你的邮箱发送一次性验证码。之后只需密码，无需验证码。',
+    'Email me a code to set my password': '发邮件给我以设置密码',
+    '← Back to account': '← 返回账号'
+  };
+
+  function initLang() {
+    let saved = '';
+    try { saved = localStorage.getItem(LANG_KEY) || ''; } catch (error) { /* storage may be blocked */ }
+    lang = (saved === 'zh' || saved === 'en')
+      ? saved
+      : (/^zh/i.test(String(navigator.language || '')) ? 'zh' : 'en');
+  }
+
+  function T(source, vars) {
+    let out = (lang === 'zh' && ZH[source]) ? ZH[source] : source;
+    if (vars) Object.keys(vars).forEach((key) => {
+      out = out.split(`{${key}}`).join(String(vars[key] == null ? '' : vars[key]));
+    });
+    return out;
+  }
+
+  function syncTextValue() { return T(syncSource, syncVars); }
+
+  function updateLangButtons() {
+    document.querySelectorAll('.account-lang [data-lang]').forEach((button) => {
+      const active = button.dataset.lang === lang;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function setLang(next) {
+    if (next !== 'en' && next !== 'zh') return;
+    lang = next;
+    try { localStorage.setItem(LANG_KEY, next); } catch (error) { /* storage may be blocked */ }
+    updateLangButtons();
+    updateHeader();
+    updateSyncUI();
+    notifyChange();
+    if (overlay && !overlay.hidden) {
+      captureForm(); /* switching language must never erase what is typed */
+      renderModal();
+    }
   }
 
   function onOfficialOrigin() {
@@ -258,21 +410,23 @@
     throw created.error;
   }
 
-  function setSync(state, text) {
+  function setSync(state, source, vars) {
     syncState = state;
-    syncText = text;
+    syncSource = source || '';
+    syncVars = vars || null;
     updateSyncUI();
     notifyChange();
   }
 
   function updateSyncUI() {
+    const text = syncTextValue();
     const status = document.getElementById('account-sync-status');
     if (status) {
-      status.textContent = syncText;
+      status.textContent = text;
       status.className = `account-sync ${syncState}`;
     }
     const button = document.getElementById('account-button');
-    if (button && session) button.title = `Account — ${syncText}`;
+    if (button && session) button.title = T('Account — {text}', { text });
   }
 
   function notifyChange() {
@@ -430,16 +584,17 @@
 
   function perksHtml() {
     return `<ul class="account-perks">
-      <li class="account-perk">${ICONS.device}<span>Any device</span></li>
-      <li class="account-perk">${ICONS.star}<span>Points &amp; rank</span></li>
-      <li class="account-perk">${ICONS.check}<span>No codes later</span></li>
+      <li class="account-perk">${ICONS.device}<span>${esc(T('Any device'))}</span></li>
+      <li class="account-perk">${ICONS.star}<span>${esc(T('Points & rank'))}</span></li>
+      <li class="account-perk">${ICONS.check}<span>${esc(T('No codes later'))}</span></li>
     </ul>`;
   }
 
   function messageHtml() {
-    return `<div class="account-message${message ? ' is-visible' : ''} account-message-${messageKind}" id="account-message" role="status" aria-live="polite">
+    const text = T(messageSource, messageVars);
+    return `<div class="account-message${text ? ' is-visible' : ''} account-message-${messageKind}" id="account-message" role="status" aria-live="polite">
       <span class="account-message-icon" aria-hidden="true">✦</span>
-      <span class="account-message-text" id="account-message-text">${esc(message)}</span>
+      <span class="account-message-text" id="account-message-text">${esc(text)}</span>
     </div>`;
   }
 
@@ -461,13 +616,13 @@
       const name = displayName();
       button.classList.add('signed-in');
       if (label) label.textContent = name.length > 13 ? `${name.slice(0, 12)}…` : name;
-      button.setAttribute('aria-label', `Account: ${name}`);
-      button.title = `Account — ${syncText}`;
+      button.setAttribute('aria-label', T('Account: {name}', { name }));
+      button.title = T('Account — {text}', { text: syncTextValue() });
     } else {
       button.classList.remove('signed-in');
-      if (label) label.textContent = 'Sign in';
-      button.setAttribute('aria-label', 'Sign in to save your progress');
-      button.title = 'Sign in to keep your progress on any device';
+      if (label) label.textContent = T('Sign in');
+      button.setAttribute('aria-label', T('Sign in to save your progress'));
+      button.title = T('Sign in to keep your progress on any device');
     }
   }
 
@@ -476,71 +631,71 @@
     const notice = official ? '' : `<div class="account-notice">
         <span class="account-notice-icon" aria-hidden="true">i</span>
         <div>
-          <strong>Sign in on the official site</strong>
-          <p>Sign-in works on our official link. Practice still works here — your progress just stays on this device.</p>
-          <a class="account-notice-link" href="${esc(OFFICIAL_ORIGIN + '/')}">Open the official site ${ICONS.arrow}</a>
+          <strong>${esc(T('Sign in on the official site'))}</strong>
+          <p>${esc(T('Sign-in works on our official link. Practice still works here — your progress just stays on this device.'))}</p>
+          <a class="account-notice-link" href="${esc(OFFICIAL_ORIGIN + '/')}">${esc(T('Open the official site'))} ${ICONS.arrow}</a>
         </div>
       </div>`;
     const saved = savedEmail();
     const newUser = Boolean(pendingOtp && !pendingOtp.isExistingUser);
 
-    const tabs = `<div class="account-tabs" role="tablist" aria-label="Email sign-in method">
-      <button class="account-tab ${emailMode === 'password' ? 'is-active' : ''}" data-email-mode="password" type="button" role="tab" aria-selected="${emailMode === 'password'}">Password</button>
-      <button class="account-tab ${emailMode === 'code' ? 'is-active' : ''}" data-email-mode="code" type="button" role="tab" aria-selected="${emailMode === 'code'}">Email code</button>
+    const tabs = `<div class="account-tabs" role="tablist" aria-label="${esc(T('Email sign-in method'))}">
+      <button class="account-tab ${emailMode === 'password' ? 'is-active' : ''}" data-email-mode="password" type="button" role="tab" aria-selected="${emailMode === 'password'}">${esc(T('Password'))}</button>
+      <button class="account-tab ${emailMode === 'code' ? 'is-active' : ''}" data-email-mode="code" type="button" role="tab" aria-selected="${emailMode === 'code'}">${esc(T('Email code'))}</button>
     </div>`;
 
     const passwordForm = `<form id="account-password-form" novalidate>
       ${saved && !showEmailField
-        ? `<div class="account-saved-email">Signing in as <strong>${esc(saved)}</strong><button id="account-change-email" type="button">Change</button></div>`
-        : field('Email address', 'account-email', ICONS.mail,
-            `<input class="account-input" id="account-email" type="email" autocomplete="username" placeholder="you@example.com" spellcheck="false">`)}
-      ${field('Your password', 'account-password', ICONS.lock,
-        `<input class="account-input" id="account-password" type="password" autocomplete="current-password" placeholder="Enter your password">`)}
-      <button class="account-submit account-submit-primary" id="account-signin-password" type="submit"><span>Sign in with password</span><span aria-hidden="true">${ICONS.arrow}</span></button>
+        ? `<div class="account-saved-email">${esc(T('Signing in as'))} <strong>${esc(saved)}</strong><button id="account-change-email" type="button">${esc(T('Change'))}</button></div>`
+        : field(T('Email address'), 'account-email', ICONS.mail,
+            `<input class="account-input" id="account-email" type="email" autocomplete="username" placeholder="${esc(T('you@example.com'))}" spellcheck="false">`)}
+      ${field(T('Your password'), 'account-password', ICONS.lock,
+        `<input class="account-input" id="account-password" type="password" autocomplete="current-password" placeholder="${esc(T('Enter your password'))}">`)}
+      <button class="account-submit account-submit-primary" id="account-signin-password" type="submit"><span>${esc(T('Sign in with password'))}</span><span aria-hidden="true">${ICONS.arrow}</span></button>
     </form>
-    <p class="account-switch">First time here? <button data-email-mode="code" type="button">Get an email code</button></p>`;
+    <p class="account-switch">${esc(T('First time here?'))} <button data-email-mode="code" type="button">${esc(T('Get an email code'))}</button></p>`;
 
-    const codeForm = `<p class="account-email-note">We email a one-time code. First time? Add a name and password here too, so you won't need codes again.</p>
+    const codeForm = `<p class="account-email-note">${esc(T("We email a one-time code. First time? Add a name and password here too, so you won't need codes again."))}</p>
       <form id="account-email-form" novalidate>
-        ${field('Email address', 'account-email', ICONS.mail,
-          `<input class="account-input" id="account-email" type="email" autocomplete="email" placeholder="you@example.com" spellcheck="false">`,
-          `<button class="account-inline-button" id="account-send-code" type="button">Send code</button>`)}
-        ${field('Code from your email', 'account-code', ICONS.key,
-          `<input class="account-input account-code-input" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code" spellcheck="false">`)}
+        ${field(T('Email address'), 'account-email', ICONS.mail,
+          `<input class="account-input" id="account-email" type="email" autocomplete="email" placeholder="${esc(T('you@example.com'))}" spellcheck="false">`,
+          `<button class="account-inline-button" id="account-send-code" type="button">${esc(T('Send code'))}</button>`)}
+        ${field(T('Code from your email'), 'account-code', ICONS.key,
+          `<input class="account-input account-code-input" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="${esc(T('6-digit code'))}" spellcheck="false">`)}
         <div class="account-new-user" id="account-new-user"${newUser ? '' : ' hidden'}>
-          ${field('Your name (optional)', 'account-new-name', ICONS.user,
-            `<input class="account-input" id="account-new-name" type="text" maxlength="40" placeholder="e.g. Maya" autocomplete="nickname" spellcheck="false">`)}
-          ${field('Create a password (optional)', 'account-new-password', ICONS.lock,
-            `<input class="account-input" id="account-new-password" type="password" autocomplete="new-password" placeholder="6 or more characters">`)}
-          <p class="account-hint">Set a password now and next time you can sign in without a code.</p>
+          ${field(T('Your name (optional)'), 'account-new-name', ICONS.user,
+            `<input class="account-input" id="account-new-name" type="text" maxlength="40" placeholder="${esc(T('e.g. Maya'))}" autocomplete="nickname" spellcheck="false">`)}
+          ${field(T('Create a password (optional)'), 'account-new-password', ICONS.lock,
+            `<input class="account-input" id="account-new-password" type="password" autocomplete="new-password" placeholder="${esc(T('6 or more characters'))}">`)}
+          <p class="account-hint">${esc(T('Set a password now and next time you can sign in without a code.'))}</p>
         </div>
-        <button class="account-submit" id="account-verify" type="submit"><span>Sign in with email</span><span aria-hidden="true">${ICONS.arrow}</span></button>
+        <button class="account-submit" id="account-verify" type="submit"><span>${esc(T('Sign in with email'))}</span><span aria-hidden="true">${ICONS.arrow}</span></button>
       </form>
-      <p class="account-switch">Already have a password? <button data-email-mode="password" type="button">Use your password</button></p>
-      <p class="account-compact-back"><button id="account-reset-otp" type="button">← Use another sign-in method</button></p>`;
+      <p class="account-switch">${esc(T('Already have a password?'))} <button data-email-mode="password" type="button">${esc(T('Use your password'))}</button></p>
+      <p class="account-compact-back"><button id="account-reset-otp" type="button">${esc(T('← Use another sign-in method'))}</button></p>`;
 
     return `
       ${coverHtml(null)}
       <div class="account-content">
-        <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>Student account</span>
-        <h2 id="account-title">Keep your progress</h2>
-        <p class="account-lead">Sign in to keep your scores, points and rank on every device. <strong>One tap, an email code, or your own password.</strong></p>
-        <p class="account-compact-lead">Almost there! Enter the code, then choose a name and a password so you won't need codes again.</p>
+        <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>${esc(T('Student account'))}</span>
+        <h2 id="account-title">${esc(T('Keep your progress'))}</h2>
+        <p class="account-lead">${esc(T('Sign in to keep your scores, points and rank on every device.'))} <strong>${esc(T('One tap, an email code, or your own password.'))}</strong></p>
+        <p class="account-compact-lead">${esc(T("Almost there! Enter the code, then choose a name and a password so you won't need codes again."))}</p>
         ${perksHtml()}
         ${notice}
         ${official ? `<button class="account-provider account-provider-primary" id="workbuddy-login" type="button">
             <span class="account-provider-mark" aria-hidden="true">${ICONS.sparkle}</span>
-            <span class="account-provider-text">Continue with WorkBuddy</span>
+            <span class="account-provider-text">${esc(T('Continue with WorkBuddy'))}</span>
             <span class="account-provider-arrow" aria-hidden="true">${ICONS.arrow}</span>
           </button>
-          <p class="account-onetap">Fastest option — one tap, nothing to type.</p>
-          <div class="account-divider"><span>or use your email (optional)</span></div>
+          <p class="account-onetap">${esc(T('Fastest option — one tap, nothing to type.'))}</p>
+          <div class="account-divider"><span>${esc(T('or use your email (optional)'))}</span></div>
           ${tabs}
           ${emailMode === 'password' ? passwordForm : codeForm}` : ''}
         ${messageHtml()}
         <div class="account-footer">
-          <span class="account-guest">No account needed.</span>
-          <button class="account-later" id="account-close-bottom" type="button">Maybe later</button>
+          <span class="account-guest">${esc(T('No account needed.'))}</span>
+          <button class="account-later" id="account-close-bottom" type="button">${esc(T('Maybe later'))}</button>
         </div>
       </div>`;
   }
@@ -551,58 +706,59 @@
     return `
       ${coverHtml(accountInitials())}
       <div class="account-content">
-        <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>Student account</span>
-        <h2 id="account-title">${name !== 'Student' ? `Welcome back, ${esc(firstName)}` : 'Your progress'}</h2>
-        <p class="account-lead">Your scores, points and rank follow you to any device you sign in on.</p>
+        <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>${esc(T('Student account'))}</span>
+        <h2 id="account-title">${esc(name !== 'Student' ? T('Welcome back, {name}', { name: firstName }) : T('Your progress'))}</h2>
+        <p class="account-lead">${esc(T('Your scores, points and rank follow you to any device you sign in on.'))}</p>
         <div class="account-state">
           <span class="account-state-icon" aria-hidden="true">${ICONS.cloud}</span>
-          <span id="account-sync-status" class="account-sync ${syncState}">${esc(syncText)}</span>
+          <span id="account-sync-status" class="account-sync ${syncState}">${esc(syncTextValue())}</span>
           <span class="account-state-dot ${syncState}" aria-hidden="true"></span>
         </div>
         <div class="account-actions">
-          <button class="primary-button" id="account-edit-profile" type="button">Edit profile</button>
-          <button class="secondary-button" id="account-sync-now" type="button">Sync now</button>
-          <button class="secondary-button" id="account-sign-out" type="button">Sign out</button>
+          <button class="primary-button" id="account-edit-profile" type="button">${esc(T('Edit profile'))}</button>
+          <button class="secondary-button" id="account-sync-now" type="button">${esc(T('Sync now'))}</button>
+          <button class="secondary-button" id="account-sign-out" type="button">${esc(T('Sign out'))}</button>
         </div>
-        <p class="account-fine">Signing out keeps the progress on this device; it stops syncing until you sign in again.</p>
+        <p class="account-fine">${esc(T('Signing out keeps the progress on this device; it stops syncing until you sign in again.'))}</p>
         ${messageHtml()}
-        <div class="account-footer"><span class="account-guest">Your progress is safe with us.</span><button class="account-later" id="account-close-bottom" type="button">Back to practice</button></div>
+        <div class="account-footer"><span class="account-guest">${esc(T('Your progress is safe with us.'))}</span><button class="account-later" id="account-close-bottom" type="button">${esc(T('Back to practice'))}</button></div>
       </div>`;
   }
 
   function profileHtml() {
     const email = sessionEmail();
     const reset = passwordReset;
+    const signed = email ? T(' — signed in with {email}', { email }) : '';
     return `
       ${coverHtml(accountInitials())}
       <div class="account-content">
-        <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>Student profile</span>
-        <h2 id="account-title">Your profile</h2>
-        <p class="account-lead">Choose the name we show you${email ? ` — signed in with <strong>${esc(email)}</strong>` : ''}. Set a password and next time you can sign in without an email code.</p>
+        <span class="account-eyebrow"><span class="account-eyebrow-dot"></span>${esc(T('Student profile'))}</span>
+        <h2 id="account-title">${esc(T('Your profile'))}</h2>
+        <p class="account-lead">${esc(T('Choose the name we show you{signed}. Set a password and next time you can sign in without an email code.', { signed }))}</p>
         <form id="account-profile-form" novalidate>
-          ${field('Display name', 'profile-name', ICONS.user,
-            `<input class="account-input" id="profile-name" type="text" maxlength="40" placeholder="Your name" autocomplete="nickname" spellcheck="false">`,
-            `<button class="account-inline-button" id="account-save-name" type="submit">Save</button>`)}
+          ${field(T('Display name'), 'profile-name', ICONS.user,
+            `<input class="account-input" id="profile-name" type="text" maxlength="40" placeholder="${esc(T('Your name'))}" autocomplete="nickname" spellcheck="false">`,
+            `<button class="account-inline-button" id="account-save-name" type="submit">${esc(T('Save'))}</button>`)}
         </form>
-        <div class="account-divider"><span>Password</span></div>
+        <div class="account-divider"><span>${esc(T('Password'))}</span></div>
         ${reset
-          ? `<p class="account-email-note">We sent a code to <strong>${esc(reset.email)}</strong>. Enter it with your new password.</p>
+          ? `<p class="account-email-note">${esc(T('Code sent to {email}. Enter it with your new password.', { email: reset.email }))}</p>
              <form id="account-reset-form" novalidate>
-               ${field('Code from your email', 'profile-reset-code', ICONS.key,
-                 `<input class="account-input account-code-input" id="profile-reset-code" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit code" spellcheck="false">`)}
-               ${field('New password', 'profile-new-password', ICONS.lock,
-                 `<input class="account-input" id="profile-new-password" type="password" autocomplete="new-password" placeholder="6 or more characters">`)}
-               <button class="account-submit account-submit-primary" id="account-set-password" type="submit"><span>Save password</span><span aria-hidden="true">${ICONS.arrow}</span></button>
+               ${field(T('Code from your email'), 'profile-reset-code', ICONS.key,
+                 `<input class="account-input account-code-input" id="profile-reset-code" type="text" inputmode="numeric" maxlength="8" placeholder="${esc(T('6-digit code'))}" spellcheck="false">`)}
+               ${field(T('New password'), 'profile-new-password', ICONS.lock,
+                 `<input class="account-input" id="profile-new-password" type="password" autocomplete="new-password" placeholder="${esc(T('6 or more characters'))}">`)}
+               <button class="account-submit account-submit-primary" id="account-set-password" type="submit"><span>${esc(T('Save password'))}</span><span aria-hidden="true">${ICONS.arrow}</span></button>
              </form>
-             <p class="account-switch"><button id="account-reset-cancel" type="button">Cancel</button></p>`
-          : `<p class="account-email-note">A one-time code is sent to your email. After that, just your password — no more codes.</p>
-             ${email ? '' : field('Email address', 'profile-email', ICONS.mail,
-               `<input class="account-input" id="profile-email" type="email" autocomplete="email" placeholder="you@example.com" spellcheck="false">`)}
-             <button class="account-submit" id="account-send-reset" type="button"><span>Email me a code to set my password</span><span aria-hidden="true">${ICONS.arrow}</span></button>`}
+             <p class="account-switch"><button id="account-reset-cancel" type="button">${esc(T('Cancel'))}</button></p>`
+          : `<p class="account-email-note">${esc(T('A one-time code is sent to your email. After that, just your password — no more codes.'))}</p>
+             ${email ? '' : field(T('Email address'), 'profile-email', ICONS.mail,
+               `<input class="account-input" id="profile-email" type="email" autocomplete="email" placeholder="${esc(T('you@example.com'))}" spellcheck="false">`)}
+             <button class="account-submit" id="account-send-reset" type="button"><span>${esc(T('Email me a code to set my password'))}</span><span aria-hidden="true">${ICONS.arrow}</span></button>`}
         ${messageHtml()}
         <div class="account-footer account-footer-split">
-          <button class="account-later" id="account-back" type="button">← Back to account</button>
-          <button class="account-later" id="account-close-bottom" type="button">Back to practice</button>
+          <button class="account-later" id="account-back" type="button">${esc(T('← Back to account'))}</button>
+          <button class="account-later" id="account-close-bottom" type="button">${esc(T('Back to practice'))}</button>
         </div>
       </div>`;
   }
@@ -652,14 +808,20 @@
     updateCompact();
   }
 
-  function setMessage(text, kind) {
-    message = text || '';
+  function setMessage(source, kind, vars) {
+    messageSource = source || '';
+    messageVars = vars || null;
     messageKind = kind || 'info';
+    renderMessage();
+  }
+
+  function renderMessage() {
+    const text = T(messageSource, messageVars);
     const box = document.getElementById('account-message');
     const target = document.getElementById('account-message-text');
-    if (target) target.textContent = message;
+    if (target) target.textContent = text;
     if (box) {
-      box.className = `account-message${message ? ' is-visible' : ''} account-message-${messageKind}`;
+      box.className = `account-message${text ? ' is-visible' : ''} account-message-${messageKind}`;
       box.setAttribute('aria-live', 'polite');
     }
   }
@@ -676,7 +838,8 @@
 
   function openModal() {
     if (!overlay) return;
-    message = '';
+    messageSource = '';
+    messageVars = null;
     messageKind = 'info';
     formValues = {};
     view = 'account';
@@ -709,7 +872,8 @@
     formValues['profile-name'] = profileData().name;
     view = 'profile';
     passwordReset = null;
-    message = '';
+    messageSource = '';
+    messageVars = null;
     messageKind = 'info';
     renderModal();
   }
@@ -717,7 +881,8 @@
   function backToAccount() {
     view = 'account';
     passwordReset = null;
-    message = '';
+    messageSource = '';
+    messageVars = null;
     messageKind = 'info';
     renderModal();
   }
@@ -728,10 +893,15 @@
     overlay.id = 'account-overlay';
     overlay.hidden = true;
     overlay.innerHTML = `<div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
-      <button class="account-close" id="account-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="account-close" id="account-close" type="button" aria-label="${esc(T('Close'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="account-lang" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
       <div class="account-body" id="account-body"></div>
     </div>`;
     document.body.appendChild(overlay);
+    updateLangButtons();
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay) closeModal();
     });
@@ -772,7 +942,7 @@
     const box = document.getElementById('account-new-user');
     if (box) box.hidden = Boolean(pendingOtp.isExistingUser);
     updateCompact();
-    setMessage(`Code sent to ${email}. Enter it below to sign in.`, 'success');
+    setMessage('Code sent to {email}. Enter it below to sign in.', 'success', { email });
     const code = document.getElementById('account-code');
     if (code) code.focus();
   }
@@ -806,7 +976,8 @@
     pendingOtp = null;
     formValues = {};
     saveProfile(Object.assign({ email }, name ? { name } : {}));
-    message = '';
+    messageSource = '';
+    messageVars = null;
     closeModal();
     syncFromCloud();
   }
@@ -825,7 +996,8 @@
     if (signedIn) { session = signedIn; updateHeader(); }
     saveProfile({ email });
     formValues = {};
-    message = '';
+    messageSource = '';
+    messageVars = null;
     closeModal();
     syncFromCloud();
   }
@@ -835,7 +1007,7 @@
     if (!name) { setMessage('Please enter a name.', 'error'); return; }
     formValues['profile-name'] = name;
     saveProfile({ name });
-    setMessage(`Saved — we'll call you ${name}.`, 'success');
+    setMessage("Saved — we'll call you {name}.", 'success', { name });
   }
 
   async function sendResetCode() {
@@ -859,7 +1031,7 @@
     passwordReset = { email, updateUser: data.updateUser };
     saveProfile({ email });
     renderModal();
-    setMessage(`Code sent to ${email}. Enter it with your new password.`, 'success');
+    setMessage('Code sent to {email}. Enter it with your new password.', 'success', { email });
   }
 
   async function setNewPassword() {
@@ -915,14 +1087,14 @@
       const provider = url.searchParams.get('provider');
       if (provider === 'workbuddy' && typeof cloud.auth.handleWorkBuddyCallback === 'function') {
         const { data: callbackSession, error } = await cloud.auth.handleWorkBuddyCallback();
-        if (error) { message = friendly(error); messageKind = 'error'; return; }
+        if (error) { messageSource = friendly(error); messageKind = 'error'; return; }
         if (callbackSession) {
           session = callbackSession;
           ['code', 'state', 'provider'].forEach((key) => url.searchParams.delete(key));
           history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         }
       } else if (provider && provider !== 'workbuddy') {
-        message = 'That sign-in method is not available here. Please try again.';
+        messageSource = 'That sign-in method is not available here. Please try again.';
         messageKind = 'error';
       }
     }
@@ -936,6 +1108,8 @@
     document.addEventListener('click', (event) => {
       const target = event.target;
       if (!target || !target.closest) return;
+      const langButton = target.closest('[data-lang]');
+      if (langButton) { setLang(langButton.dataset.lang); return; }
       if (target.closest('#account-button') || target.closest('[data-account-open]')) { openModal(); return; }
       if (target.closest('#account-close') || target.closest('#account-close-bottom')) { closeModal(); return; }
       const mode = target.closest('[data-email-mode]');
@@ -986,6 +1160,7 @@
   }
 
   async function init() {
+    initLang();
     createOverlay();
     bindEvents();
     updateHeader();

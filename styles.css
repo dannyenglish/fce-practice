@@ -2131,3 +2131,24 @@ body[data-kid-level] .review-perfect { border-radius: 18px; background: var(--ki
   body[data-kid-level] .options { grid-template-columns: 1fr; }
   body[data-kid-level] .option { justify-content: center; }
 }
+
+/* ---------- Bilingual account sheet: EN / 中文 switch ---------- */
+.account-lang {
+  position: absolute; top: 14px; left: 14px; z-index: 3;
+  display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(6px);
+}
+.account-lang button {
+  min-width: 40px; padding: 5px 9px; border: 0; border-radius: 999px;
+  background: transparent; color: #FFFFFF; box-shadow: none; transform: none;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.4px; cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.account-lang button:hover { background: rgba(255, 255, 255, 0.22); transform: none; box-shadow: none; }
+.account-lang button.is-active { background: #FFFFFF; color: #4C1D95; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+[data-theme="light"] .account-lang { background: rgba(255, 255, 255, 0.26); border-color: rgba(255, 255, 255, 0.55); }
+[data-theme="light"] .account-lang button { color: #FFFFFF; }
+[data-theme="light"] .account-lang button:hover { background: rgba(255, 255, 255, 0.42); }
+[data-theme="light"] .account-lang button.is-active { background: #FFFFFF; color: #0369A1; }
