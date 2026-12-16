@@ -70,7 +70,7 @@ Local CSS and JavaScript files are loaded with a `?v=15` query string so browser
 
 **Cloud sign-in and domains:** student sign-in uses the WorkBuddy cloud service for this app (application `Exam Practice`, environment endpoint `https://cambridge-exam-practice.app.workbuddy.host`). The cloud data plane only accepts requests from that exact origin, so sign-in works on the WorkBuddy-published link (open it with its `sharecode`), not on the GitHub Pages copy. On any other origin `account.js` hides the sign-in form and shows a short notice linking to the official site; the rest of the site is unaffected. Publish with the app's own `applicationId` so the reserved domain (and therefore the cloud origin) stays the same.
 
-**Share links:** the WorkBuddy link must include `?sharecode=AMC7R42PD4`; opening the bare domain shows WorkBuddy's "链接不完整" page. Once a browser has opened the full link it receives a session cookie and the bare domain works too, but copied links are often truncated, so share `https://dannyenglish.github.io/fce-practice/start/` instead. That page lives on GitHub Pages, has no query string to lose, and forwards to the complete WorkBuddy link.
+**Share links:** the WorkBuddy link must include `?sharecode=AMC7R42PD4`; opening the bare domain shows WorkBuddy's "链接不完整" page. Once a browser has opened the full link it receives a session cookie and the bare domain works too, but copied links are often truncated, so share `https://dannyenglish.github.io/fce-practice/go.html` instead. That page lives on GitHub Pages, has no query string to lose, and forwards to the complete WorkBuddy link.
 
 ## Student accounts
 
