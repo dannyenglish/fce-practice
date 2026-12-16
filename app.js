@@ -33,31 +33,18 @@ const LEVELS = {
     notes: () => MOVERS_GRAMMAR_NOTES,
     storageKey: (testId) => `${MOVERS_STORAGE_KEY}:${testId}`
   },
-  fce: {
-    id: 'fce',
-    label: 'FCE · B2 First',
-    brand: 'FCE',
-    brandTitle: 'FCE Practice',
-    brandSub: 'Reading &amp; Use of English · B2 First',
-    eyebrow: 'Cambridge B2 First · exam practice',
-    title: 'Reading &amp; <em>Use of English</em>',
-    intro: 'Work through all eight parts of the B2 First paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
-    tests: TESTS,
-    notes: () => GRAMMAR_NOTES,
-    storageKey: (testId) => `${FCE_STORAGE_KEY}:${testId}`
-  },
-  pet: {
-    id: 'pet',
-    label: 'PET · B1 Preliminary',
-    brand: 'PET',
-    brandTitle: 'PET Practice',
-    brandSub: 'Reading · B1 Preliminary',
-    eyebrow: 'Cambridge B1 Preliminary · exam practice',
-    title: 'Reading <em>practice</em>',
-    intro: 'Work through all six parts of the B1 Preliminary Reading paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
-    tests: PET_TESTS,
-    notes: () => PET_GRAMMAR_NOTES,
-    storageKey: (testId) => `${PET_STORAGE_KEY}:${testId}`
+  flyers: {
+    id: 'flyers',
+    label: 'FLYERS · A2 Flyers',
+    brand: 'FLY',
+    brandTitle: 'FLYERS Practice',
+    brandSub: 'Reading &amp; Writing · A2 Flyers',
+    eyebrow: 'Cambridge A2 Flyers · exam practice',
+    title: 'Reading &amp; <em>Writing practice</em>',
+    tests: FLYERS_TESTS,
+    notes: () => FLYERS_GRAMMAR_NOTES,
+    focusTitle: 'Language focus — hints to fix your answers',
+    storageKey: (testId) => `${FLYERS_STORAGE_KEY}:${testId}`
   },
   key: {
     id: 'key',
@@ -67,24 +54,33 @@ const LEVELS = {
     brandSub: 'Reading · A2 Key',
     eyebrow: 'Cambridge A2 Key · exam practice',
     title: 'Reading <em>practice</em>',
-    intro: 'Work through all five reading parts of the A2 Key paper. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go.',
     tests: KEY_TESTS,
     notes: () => KEY_GRAMMAR_NOTES,
     storageKey: (testId) => `${KEY_STORAGE_KEY}:${testId}`
   },
-  flyers: {
-    id: 'flyers',
-    label: 'FLYERS · A2 Flyers',
-    brand: 'FLY',
-    brandTitle: 'FLYERS Practice',
-    brandSub: 'Reading &amp; Writing · A2 Flyers',
-    eyebrow: 'Cambridge A2 Flyers · exam practice',
-    title: 'Reading &amp; <em>Writing practice</em>',
-    intro: 'Practise the six auto-markable parts of the A2 Flyers Reading and Writing paper: word meanings, dialogue completion, word-box gaps, a three-option cloze, story sentences and a diary. Five different test versions are available, each with its own questions. Get instant feedback, practise against the clock, and track your best scores as you go. The picture-story writing task needs a teacher to mark, so it is not included here.',
-    tests: FLYERS_TESTS,
-    notes: () => FLYERS_GRAMMAR_NOTES,
-    focusTitle: 'Language focus — hints to fix your answers',
-    storageKey: (testId) => `${FLYERS_STORAGE_KEY}:${testId}`
+  pet: {
+    id: 'pet',
+    label: 'PET · B1 Preliminary',
+    brand: 'PET',
+    brandTitle: 'PET Practice',
+    brandSub: 'Reading · B1 Preliminary',
+    eyebrow: 'Cambridge B1 Preliminary · exam practice',
+    title: 'Reading <em>practice</em>',
+    tests: PET_TESTS,
+    notes: () => PET_GRAMMAR_NOTES,
+    storageKey: (testId) => `${PET_STORAGE_KEY}:${testId}`
+  },
+  fce: {
+    id: 'fce',
+    label: 'FCE · B2 First',
+    brand: 'FCE',
+    brandTitle: 'FCE Practice',
+    brandSub: 'Reading &amp; Use of English · B2 First',
+    eyebrow: 'Cambridge B2 First · exam practice',
+    title: 'Reading &amp; <em>Use of English</em>',
+    tests: TESTS,
+    notes: () => GRAMMAR_NOTES,
+    storageKey: (testId) => `${FCE_STORAGE_KEY}:${testId}`
   }
 };
 
@@ -324,7 +320,6 @@ function rankPanelHtml() {
     <div class="rank-track" role="progressbar" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next rank"><div class="rank-fill" style="width: ${progress}%"></div></div>
     <p class="rank-note">${next ? `${needed.toLocaleString()} more points to reach ${esc(next.title)}` : 'You have reached the highest rank — brilliant work!'}</p>
     <p class="rank-balance"><span class="points-star" aria-hidden="true">★</span> ${balance.toLocaleString()} points available to spend on eggs <button type="button" data-open-shop class="rank-shop-link">Egg shop →</button></p>
-    <p class="rank-rules">Earn ${POINTS_PER_CORRECT} points for each correct answer that beats your best on a part, plus ${PERFECT_BONUS} for a perfect part. Your earned total never goes down; buying eggs uses your available balance.</p>
   </section>`;
 }
 
@@ -613,7 +608,7 @@ function renderHome() {
       <div class="hero-copy">
         <span class="eyebrow">${esc(level.eyebrow)}</span>
         <h2>${level.title}</h2>
-        <p>${esc(level.intro)}</p>
+        ${level.intro ? `<p>${esc(level.intro)}</p>` : ''}
       </div>
       <div class="mascot-wrap">
         <img class="mascot" src="assets/mascot.png" alt="Friendly owl mascot holding a magic wand" width="512" height="512">
