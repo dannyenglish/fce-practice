@@ -5,6 +5,34 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 /* Each level keeps its own test papers, grammar notes and progress key. */
 const LEVELS = {
+  starters: {
+    id: 'starters',
+    label: 'STARTERS · Pre A1',
+    brand: 'STA',
+    brandTitle: 'STARTERS Practice',
+    brandSub: 'Reading · Pre A1 Starters',
+    eyebrow: 'Pre A1 Starters · picture practice',
+    kidLevel: 'starters',
+    title: 'Look, read <em>&amp; tick</em>',
+    intro: 'Look at pictures. Read short words. Tick the right answer.',
+    tests: STARTERS_TESTS,
+    notes: () => STARTERS_GRAMMAR_NOTES,
+    storageKey: (testId) => `${STARTERS_STORAGE_KEY}:${testId}`
+  },
+  movers: {
+    id: 'movers',
+    label: 'MOVERS · A1',
+    brand: 'MOV',
+    brandTitle: 'MOVERS Practice',
+    brandSub: 'Reading · A1 Movers',
+    eyebrow: 'A1 Movers · picture practice',
+    kidLevel: 'movers',
+    title: 'Look, read <em>&amp; choose</em>',
+    intro: 'Look at pictures. Read short sentences. Tick one word.',
+    tests: MOVERS_TESTS,
+    notes: () => MOVERS_GRAMMAR_NOTES,
+    storageKey: (testId) => `${MOVERS_STORAGE_KEY}:${testId}`
+  },
   fce: {
     id: 'fce',
     label: 'FCE · B2 First',
@@ -317,6 +345,10 @@ function findPart(id) {
 
 /* ---------- Grading ---------- */
 
+function isKidLevel() {
+  return Boolean(currentLevel() && currentLevel().kidLevel);
+}
+
 function expectedText(part, key) {
   if (part.gaps) {
     const gap = part.gaps[key];
@@ -331,7 +363,8 @@ function expectedText(part, key) {
   }
   const question = part.questions.find((item) => String(item.id) === String(key));
   if (question.options) {
-    return `${question.answer}. ${question.options[LETTERS.indexOf(question.answer)]}`;
+    const option = question.options[LETTERS.indexOf(question.answer)];
+    return isKidLevel() ? option : `${question.answer}. ${option}`;
   }
   return question.answer;
 }
@@ -390,6 +423,12 @@ function grade(part, answers) {
 }
 
 function feedbackHtml(detail) {
+  if (isKidLevel()) {
+    return `<div class="feedback ${detail.correct ? 'good' : 'bad'}">
+      <strong>${detail.correct ? 'Yes!' : 'Try again.'} ${esc(detail.expected)}</strong>
+      <div>${esc(detail.explanation)}</div>
+    </div>`;
+  }
   const answerLine = detail.correct
     ? `Correct — ${esc(detail.expected)}`
     : `Correct answer: ${esc(detail.expected)}`;
@@ -507,10 +546,16 @@ function renderQuestionList(part, answers, locked, details) {
       </select></div>`;
     }
 
-    return `<div class="question">
-      <div class="question-title"><span class="qnum">${question.id}</span>${esc(question.text)}</div>
-      ${body}
-      ${locked && detail ? feedbackHtml(detail) : ''}
+    const picture = question.picture
+      ? `<div class="kid-picture-frame">${kidPictureSvg(question.picture, question.alt || 'picture')}</div>` : '';
+
+    return `<div class="question ${picture ? 'has-picture' : ''}">
+      ${picture}
+      <div class="question-body">
+        <div class="question-title"><span class="qnum">${question.id}</span>${esc(question.text)}</div>
+        ${body}
+        ${locked && detail ? feedbackHtml(detail) : ''}
+      </div>
     </div>`;
   }).join('');
 }
@@ -525,6 +570,8 @@ function updateBrand() {
   if (mark) mark.textContent = level.brand;
   if (title) title.textContent = level.brandTitle;
   if (sub) sub.innerHTML = level.brandSub;
+  if (document.body) document.body.dataset.kidLevel = level.kidLevel || '';
+  document.title = `${level.brandTitle} — Cambridge Exam Practice`;
 }
 
 function renderHome() {
@@ -690,7 +737,7 @@ function renderExercise(answers = null) {
     content = `${bank}<section class="panel"><h3>${esc(part.segmentsTitle || 'Text')}</h3>${renderSegments(part, answers, locked)}</section>`;
 
     if (locked) {
-      content += `<section class="panel"><h3>All answers &amp; explanations</h3>
+      content += `<section class="panel"><h3>${isKidLevel() ? 'All answers' : 'All answers &amp; explanations'}</h3>
         ${details.map((detail) => `<div class="review-item">
           <div class="review-head"><strong>${detail.label}</strong>
             <span class="review-answer ${detail.correct ? 'good' : 'bad'}">${detail.correct ? '✓' : '✗'} ${esc(detail.expected)}</span></div>
@@ -705,12 +752,12 @@ function renderExercise(answers = null) {
       source = `<section class="panel"><h3>Texts</h3><div class="text-grid">
         ${part.texts.map((text) => `<div class="text-card"><h4>${text.label}. ${esc(text.title)}</h4><p>${esc(text.body)}</p></div>`).join('')}
       </div></section>`;
-    } else if (part.type === 'reading-mc') {
+    } else if (part.type === 'reading-mc' && part.passage) {
       source = `<section class="panel"><h3>Article</h3><div class="passage">
         ${part.passage.split('\n\n').map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}
       </div></section>`;
     }
-    content = `${source}<section class="panel"><h3>Questions</h3>${renderQuestionList(part, answers, locked, details)}</section>`;
+    content = `${source}<section class="panel"><h3>${esc(part.questionsTitle || 'Questions')}</h3>${renderQuestionList(part, answers, locked, details)}</section>`;
   }
 
   const actions = locked
@@ -937,16 +984,19 @@ function renderResults() {
   const percent = Math.round((result.correct / result.total) * 100);
   /* Quick review is a fix-it list: only the answers the student missed. */
   const missed = result.details.filter((detail) => !detail.correct);
-  const message = missed.length === 0
-    ? 'Perfect — every answer was correct!'
-    : percent >= 80
-      ? `Excellent work! Just ${missed.length} to look at below.`
-      : percent >= 60
-        ? `Good progress — fix the ${missed.length} question${missed.length === 1 ? '' : 's'} below.`
-        : 'Keep going — the explanations below will help.';
+  const kid = isKidLevel();
+  const message = kid
+    ? (missed.length === 0 ? 'Great work! All right!' : `Good work! ${missed.length} to look at below.`)
+    : missed.length === 0
+      ? 'Perfect — every answer was correct!'
+      : percent >= 80
+        ? `Excellent work! Just ${missed.length} to look at below.`
+        : percent >= 60
+          ? `Good progress — fix the ${missed.length} question${missed.length === 1 ? '' : 's'} below.`
+          : 'Keep going — the explanations below will help.';
   const pointsLine = pointsGain > 0
-    ? `<p class="points-earned">★ +${pointsGain} points earned · ${pointsTotal.toLocaleString()} total</p>`
-    : '<p class="points-earned quiet">No new points this time — beat your best score on this part to earn more.</p>';
+    ? `<p class="points-earned">★ +${pointsGain} points${kid ? '!' : ` earned · ${pointsTotal.toLocaleString()} total`}</p>`
+    : `<p class="points-earned quiet">${kid ? 'Try again to get more points.' : 'No new points this time — beat your best score on this part to earn more.'}</p>`;
 
   app.innerHTML = `
     <button class="back-link" id="back-home-top" type="button">← Back to all parts</button>
@@ -966,27 +1016,27 @@ function renderResults() {
     ${rankPanelHtml()}
     ${renderGrammarFocus(part, result.details)}
     <section class="panel quick-review" aria-label="Quick review">
-      <h3>Quick review · ${missed.length ? `${missed.length} to fix` : 'all correct'}</h3>
+      <h3>${kid ? 'Look again' : 'Quick review'} · ${missed.length ? `${missed.length} to fix` : kid ? 'all right' : 'all correct'}</h3>
       ${missed.length
-        ? `<p class="review-intro">Only the questions you got wrong are shown here. To see every answer, use <strong>Full walkthrough</strong> below.</p>
+        ? `${kid ? '<p class="review-intro">Look at these again.</p>' : '<p class="review-intro">Only the questions you got wrong are shown here. To see every answer, use <strong>Full walkthrough</strong> below.</p>'}
            ${missed.map((detail) => `<div class="review-item">
         <div class="review-head">
           <strong>${detail.label}</strong>
-          <span class="review-answer bad">✗ ${esc(detail.expected)}</span>
+          <span class="review-answer bad">${kid ? '' : '✗ '}${esc(detail.expected)}</span>
         </div>
-        <p class="review-explain">You answered: ${detail.given ? esc(detail.given) : 'no answer'}</p>
+        ${kid ? '' : `<p class="review-explain">You answered: ${detail.given ? esc(detail.given) : 'no answer'}</p>`}
         <p class="review-explain">${esc(detail.explanation)}</p>
       </div>`).join('')}`
         : `<div class="review-perfect">
           <span class="review-perfect-star" aria-hidden="true">★</span>
-          <h4>Nothing to fix — brilliant work!</h4>
-          <p>You answered all ${result.total} question${result.total === 1 ? '' : 's'} correctly. Full walkthrough still shows every answer and explanation.</p>
+          <h4>${kid ? 'All right! Great work!' : 'Nothing to fix — brilliant work!'}</h4>
+          <p>${kid ? `All ${result.total} are right.` : `You answered all ${result.total} question${result.total === 1 ? '' : 's'} correctly. Full walkthrough still shows every answer and explanation.`}</p>
         </div>`}
     </section>
     <div class="action-bar">
       <button class="primary-button" id="retry" type="button">Try again</button>
       ${nextPartButton()}
-      <button class="secondary-button" id="review-answers" type="button">Full walkthrough</button>
+      <button class="secondary-button" id="review-answers" type="button">${kid ? 'All answers' : 'Full walkthrough'}</button>
       <button class="secondary-button" data-open-shop type="button">Spend points</button>
       <button class="secondary-button" id="back-home" type="button">All parts</button>
     </div>`;
